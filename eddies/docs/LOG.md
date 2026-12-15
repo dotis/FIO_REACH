@@ -1,0 +1,116 @@
+# Decision and progress log
+
+Newest entries at the top. Record what was decided, why, and what is still open.
+
+---
+
+## 2026-12-14 (later): Sensors, box, altimetry and SWOT added; moved into FIO_REACH repo
+
+### Decisions
+- **Box: 26–31 N, 89–81.5 W for all products.** This follows the area in
+  `../Eddy_detection_notes.md`, but stops at 89 W as decided by the PI.
+- **Chlorophyll:** merge MODIS-Aqua, VIIRS (SNPP, and NOAA-20/21 when available),
+  PACE-OCI, and Sentinel-3 OLCI.
+- **SST:** 1 km MODIS and VIIRS SST will come from the new IMaRS scheme. VIIRS SST
+  should exist but is missing from the old ERDDAP.
+- **Altimetry:** Copernicus Marine DUACS L4 at 0.125° daily, using reprocessed (MY)
+  data where available and near-real-time (NRT) after that.
+- **SWOT:** include it. The project is NASA-funded, and SWOT is the only altimetry at
+  about 2 km. Use NASA PO.DAAC `SWOT_L2_LR_SSH_BASIC_D`.
+
+### Done
+- Project moved into the repo as `FIO_REACH/eddies/`. Downloaded data stays out of
+  git (`.gitignore`).
+- `scripts/get_altimetry.py`: downloaded DUACS for 2025-01-01 to 2026-12-14 (713 days),
+  using MY to 2026-05-15 and NRT after.
+- `scripts/get_swot.py`: searches PO.DAAC, downloads each pass, keeps only the part over
+  the domain, and deletes the full file. 534 passes over the box in 2025–2026.
+- Re-measured chlorophyll coverage on the new box (`docs/data_inventory.md`). Merging
+  MODIS, VIIRS and PACE raises median daily coverage from 0.20 (MODIS alone) to 0.63,
+  and cuts the days unusable for DINEOF from 162 to 14.
+- Environment: installed `earthaccess` (0.17.0). It upgraded botocore and broke
+  `copernicusmarine`. Fixed by pinning `boto3==1.43.117` and `botocore==1.43.117`; see
+  `requirements.txt`.
+
+### Findings
+- **OLCI on the old ERDDAP covers South Florida only** (24–26.25 N). It needs an NE Gulf
+  product on the new server.
+- The **PACE grid is 0.00898°**, not the 0.00909° of MODIS and VIIRS. Regrid PACE to the
+  MODIS grid before merging.
+- Ocean color on the old server ends in early Aug 2026, so REACH6 and REACH7 are not
+  covered yet.
+
+### Open questions
+- How should SWOT be used: as eddy detection input on its own, as a check on the DUACS
+  eddies, or blended with DUACS? Proposal: (1) detect eddies on DUACS daily; (2) on SWOT
+  pass days, detect on SWOT `ssha` in the swath and match the results to DUACS eddies
+  and to SST and Chl fronts; (3) report smaller eddies seen only by SWOT as a separate
+  class.
+- Which SWOT height variable and corrections to use. See `data_inventory.md` section 3.
+- Get an AVISO account for SWOT Level 3? It is denoised and cross-calibrated, so it is
+  easier to use than Level 2.
+
+---
+
+## 2026-12-14: Project set up, data checked, 8-day question answered
+
+### Decisions so far (from earlier discussion)
+- **Goal:** detect eddies in the NE Gulf for 2025–2026 from 1 km MODIS-Aqua SST4 and
+  ocean color, served by the IMaRS ERDDAP pipeline (daily, weekly, monthly .nc).
+- **No existing product is fine enough.** Existing options, kept as references and
+  validation sources:
+  - AVISO META4.0 / META3.2 eddy atlas: altimetry-based, ~¼° maps, 1993+
+  - SWOT submesoscale eddy dataset (Hou et al., ESSD preprint essd-2026-475,
+    Zenodo 10.5281/zenodo.20714410): ~2 km, 2023–2025, but 21-day revisit
+  - GOMED drifter-based census (restricted license)
+- **Approach (hybrid):**
+  1. Front detection (Belkin–O'Reilly or Cayula–Cornillon) on *real* pixels only,
+     giving front-probability maps.
+  2. Eddy centers, rotation direction and tracks from altimetry using py-eddy-tracker.
+  3. SST and Chl fronts refine eddy edges at 1 km. Ring-shaped fronts with no altimetry
+     eddy are flagged as submesoscale candidates.
+- **Gap filling: DINEOF.** Use it for eddy outlines and visualization, and never as
+  the only source of a detection. Every filled file carries a real-vs-filled flag
+  and the DINEOF error field. Validate by hiding real pixels with fake clouds.
+
+### Data check (details in `docs/data_inventory.md`)
+- The old ERDDAP has daily 1 km MODIS-Aqua and VIIRS-SNPP chlor_a for the box
+  through early Aug 2026. **It has no SST4.**
+- The daily MODIS Chl is sparse: median 20% of water pixels valid, and 163 of 564
+  days under 5%.
+- Merging VIIRS-SNPP raises the median daily coverage to 50% and cuts days under 5%
+  to 38. The two sensors agree to about 6% in the median.
+
+### Is an 8-day time resolution appropriate? Yes for *outputs*, not for the DINEOF *input*.
+- **Run DINEOF on daily images**, after dropping days under 5% coverage. DINEOF
+  rebuilds missing pixels from patterns that repeat across many images, so it
+  needs many partly cloudy images rather than a few averaged ones. Averaging
+  first throws away information and blurs moving features before DINEOF sees them.
+- **Report products at 8 days:** composites of the DINEOF daily fields, and
+  front probability computed on real pixels only. An 8-day window already gives
+  a median of 92% of the box observed at least once (98% with VIIRS).
+- **Scale check:** eddies here drift about 2–5 km per day, so an 8-day window smears a
+  feature by roughly 15–40 km.
+  - Fine for Loop Current eddies and frontal eddies of about 50 km and larger.
+  - Too coarse for submesoscale features under about 20 km. For those, use the
+    daily DINEOF fields and the daily front masks.
+- **7-day vs 8-day:** coverage is nearly the same (median 0.90 vs 0.92). Pick
+  whichever the rebuilt pipeline produces, so the products line up. 8-day matches
+  NASA OBPG composites; 7-day matches the existing `vsnpp_oc_7d_gom`.
+  `config.yaml: composites.window_days` holds the choice (currently 8).
+
+### Open questions
+- Will the new server provide **SST4** daily at 1 km on the same grid?
+- Can the daily grid extend **west of 89 W** to include the Mississippi delta?
+- Use VIIRS-SNPP (and later NOAA-20/21, PACE) alongside MODIS for Chl? This is
+  recommended because MODIS-Aqua alone is sparse and the mission is ending.
+- Is a Copernicus Marine account available for the DUACS altimetry? The
+  `cmems_altimetry` dataset on the old ERDDAP is actually *model* output and ends 2025-05.
+
+### Next steps
+1. Download the full-resolution 2025–2026 daily Chl cube for the box
+   (MODIS, plus VIIRS if approved).
+2. Install DINEOF (GHER, Fortran), and run it on log10(Chl) for one test season
+   (winter 2025) with fake-cloud validation.
+3. Prototype front detection on real pixels, plus 8-day front probability.
+4. Add the altimetry eddy detection, then the SST4 once available.

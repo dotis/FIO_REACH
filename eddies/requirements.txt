@@ -1,0 +1,10 @@
+xarray
+netCDF4
+pandas
+numpy
+pyyaml
+copernicusmarine>=2.5
+earthaccess>=0.17
+# earthaccess (via aiobotocore) and copernicusmarine (via boto3) need matching versions:
+boto3==1.43.117
+botocore==1.43.117
