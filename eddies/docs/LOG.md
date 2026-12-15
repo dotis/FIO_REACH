@@ -10,11 +10,19 @@ Newest entries at the top. Record what was decided, why, and what is still open.
   ocean color but cover the whole Gulf**, so it must be subset to the box.
 - No code change is needed. The scripts request only `config.yaml: region` from ERDDAP,
   so the server returns just the box, whichever dataset is asked for.
-- Grid check: the Florida daily grid (`moda_oc_1d_fl`, from 88.99354 W, top row 31.0 N)
-  is an exact subset of the whole-Gulf grid (`moda_oc_mo_gom`, from 98.0 W, top row
-  31.0 N, spacing 0.0090883°): the offset is 991.000 columns and 0 rows. Subsets of the
-  SST and the chlorophyll will therefore line up pixel for pixel. Re-check this on the
-  new server.
+- Grid check on the *old* server: the Florida daily grid (`moda_oc_1d_fl`) is an exact
+  subset of the old whole-Gulf grid (`moda_oc_mo_gom`).
+- **Correction (same day): the new Gulf grid is slightly different from the old ERDDAP
+  grids.** Consequences:
+  - Anything computed now on the old grid (coverage statistics, DINEOF test runs) is
+    for method development only and must be rerun on the new grid.
+  - Code must read coordinates from the data and never assume the old spacing or origin.
+  - `region.lon_min = -88.99` was set to fit the old grid's edge. Set it to the new
+    grid's first column at or east of 89 W.
+  - The new grid becomes the common target. Regrid any sensor delivered on another
+    grid (e.g. PACE) to it.
+  - Needed from the new pipeline: the grid definition (origin, spacing, size,
+    latitude order) and whether ocean color and SST share it exactly.
 - When the SST is live, fill in `sst_modis` and `sst_viirs` in `config.yaml`, then
   run `coverage_check.py` for both.
 
