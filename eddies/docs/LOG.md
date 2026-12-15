@@ -14,6 +14,8 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 - Expect the old datasets to disappear. Anything needed from them for method
   development has to be downloaded first.
 
+---
+
 ## 2026-12-15: SST format confirmed
 
 - The new 1 km SST (MODIS, VIIRS) is in progress. It will be on the **same grid as the
