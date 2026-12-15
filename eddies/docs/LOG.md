@@ -4,6 +4,22 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-15: SST format confirmed
+
+- The new 1 km SST (MODIS, VIIRS) is in progress. It will be on the **same grid as the
+  ocean color but cover the whole Gulf**, so it must be subset to the box.
+- No code change is needed. The scripts request only `config.yaml: region` from ERDDAP,
+  so the server returns just the box, whichever dataset is asked for.
+- Grid check: the Florida daily grid (`moda_oc_1d_fl`, from 88.99354 W, top row 31.0 N)
+  is an exact subset of the whole-Gulf grid (`moda_oc_mo_gom`, from 98.0 W, top row
+  31.0 N, spacing 0.0090883°): the offset is 991.000 columns and 0 rows. Subsets of the
+  SST and the chlorophyll will therefore line up pixel for pixel. Re-check this on the
+  new server.
+- When the SST is live, fill in `sst_modis` and `sst_viirs` in `config.yaml`, then
+  run `coverage_check.py` for both.
+
+---
+
 ## 2026-12-14 (later): Sensors, box, altimetry and SWOT added; moved into FIO_REACH repo
 
 ### Decisions
