@@ -6,7 +6,7 @@ Redo the ocean color checks when the rebuilt IMaRS ERDDAP is live:
 
 ## Study box and period
 - Box for all products: **26–31 N, 89–81.5 W**. The 89 W western edge is a project
-  decision. The repo notes list 89.5 W, but products stop at 89 W.
+  decision, matching `../Eddy_detection_notes.md`.
 - Altimetry download domain: 22–31 N, 92–80 W. This is larger than the box so
   that eddies on the box edges are detected whole. Products are clipped to the box.
 - Period: 2025-01-01 to 2026-12-31. Cruises REACH2–7 run from Oct 2025 to Sep 2026

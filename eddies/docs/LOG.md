@@ -8,7 +8,7 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ### Decisions
 - **Box: 26–31 N, 89–81.5 W for all products.** This follows the area in
-  `../Eddy_detection_notes.md`, but stops at 89 W as decided by the PI.
+  `../Eddy_detection_notes.md` (western edge changed there from 89.5 W to 89 W).
 - **Chlorophyll:** merge MODIS-Aqua, VIIRS (SNPP, and NOAA-20/21 when available),
   PACE-OCI, and Sentinel-3 OLCI.
 - **SST:** 1 km MODIS and VIIRS SST will come from the new IMaRS scheme. VIIRS SST
