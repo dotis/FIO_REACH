@@ -13,6 +13,18 @@ Newest entries at the top. Record what was decided, why, and what is still open.
   exist.
 - Expect the old datasets to disappear. Anything needed from them for method
   development has to be downloaded first.
+- **Decision: pause ocean color and SST work until the new files exist.** No tuning set
+  will be saved from the old server. DINEOF set-up and tuning will use the new products
+  directly.
+- **When resuming:**
+  1. The PI will provide example files (a few consecutive days of each sensor, plus
+     weekly and monthly composites if available) in `data/examples/`. Use them to fix
+     the grid, box edges and variable names in `config.yaml`, and to write the code
+     that reads, subsets and merges the files.
+  2. Rerun `coverage_check.py` on the new datasets and update `docs/data_inventory.md`.
+  3. Then do DINEOF set-up and tuning, starting with winter 2025 and the fake-cloud check.
+- Altimetry (DUACS) and SWOT are already downloaded and do not depend on the new
+  pipeline.
 
 ---
 
