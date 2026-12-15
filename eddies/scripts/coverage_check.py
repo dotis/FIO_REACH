@@ -23,12 +23,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 def griddap_url(cfg, key, stride):
     ds = cfg["erddap"]["datasets"][key]
     r, p = cfg["region"], cfg["period"]
+    # The box edges fall exactly on cell edges of the 1/96 deg grid, and ERDDAP
+    # rounds a constraint to the nearest cell centre. Nudging each bound
+    # inward by EPS (much less than half a cell) makes it pick the cell inside.
+    eps = 0.001
     # ERDDAP latitude axis in these datasets is descending (north to south)
     sel = (
         f"{ds['var']}"
         f"[({p['start']}T00:00:00Z):1:(last)]"
-        f"[({r['lat_max']}):{stride}:({r['lat_min']})]"
-        f"[({r['lon_min']}):{stride}:({r['lon_max']})]"
+        f"[({r['lat_max'] - eps}):{stride}:({r['lat_min'] + eps})]"
+        f"[({r['lon_min'] + eps}):{stride}:({r['lon_max'] - eps})]"
     )
     sel = sel.replace("[", "%5B").replace("]", "%5D")
     return f"{cfg['erddap']['base_url']}/griddap/{ds['id']}.nc?{sel}", ds

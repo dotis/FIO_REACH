@@ -4,6 +4,31 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-15: First new-pipeline product: MODIS-Aqua night SST4
+
+- `moda_sst4_1d_gom` is live: daily night SST4 at 1/96°, whole Gulf, 2025-01-01 to
+  2026-12-14. It is in `config.yaml` as `sst_modis`. VIIRS ocean color and SST are in
+  process.
+- **The new grid is 1/96°** (0.0104167°), with cell edges exactly on 89 W, 81.5 W, 26 N
+  and 31 N. The box is 720 × 480 cells. `region.lon_min` is now −89.0 (it was −88.99,
+  set for the legacy grid).
+- Fixed `coverage_check.py`: each request bound is nudged inward by 0.001°, because ERDDAP
+  rounds to the nearest centre and a box edge is equally close to two centres. Before
+  the fix it picked the column just east of 81.5 W.
+- **SST4 coverage is much better than legacy MODIS chlorophyll:** daily median 0.45
+  (vs 0.20), and 54 days under 5% (vs 162). At 8 days the median is 0.94. Every REACH
+  cruise has 92–95% of the box observed at least once. Details are in
+  `docs/data_inventory.md` section 0.
+- Notes for the pipeline team:
+  - Quality is fixed at `qual_sst4` ≤ 1, and there is no quality variable. That is
+    acceptable for now; a separate quality layer would let the cutoff be changed later.
+  - The global attributes give the night pass time two ways: `day_definition` says about
+    06–10 UTC, `summary` says about 07–11 UTC.
+- Still waiting: new chlorophyll products (VIIRS in process; MODIS, PACE, OLCI) and
+  VIIRS SST.
+
+---
+
 ## 2026-12-15: Legacy products are being replaced
 
 - The old IMaRS ERDDAP products (`moda_oc_1d_fl`, `vsnpp_oc_1d_fl`, `pace_oc_bgc_1d_fl`,

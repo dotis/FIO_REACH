@@ -12,7 +12,7 @@ region:                  # NE Gulf study box for all products (decimal degrees)
   name: NE Gulf
   lat_min: 26.0
   lat_max: 31.0
-  lon_min: -88.99        # "stop at 89 W"; the IMaRS Florida grids start at -88.99354
+  lon_min: -89.0         # new 1/96 deg grid has a cell edge at exactly 89 W (first centre -88.99479)
   lon_max: -81.5
 
 cruises:                 # from ../Eddy_detection_notes.md
@@ -43,9 +43,9 @@ erddap:
       id: null
       var: chlor_a
     # --- SST: 1 km MODIS and VIIRS expected on the new server ---
-    sst_modis:
-      id: null
-      var: null
+    sst_modis:           # new pipeline (moda_v2, 2026-12): whole Gulf, 1/96 deg, night only, qual_sst4 <= 1
+      id: moda_sst4_1d_gom
+      var: sst4
     sst_viirs:
       id: null
       var: null

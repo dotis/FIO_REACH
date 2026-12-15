@@ -12,7 +12,44 @@ Redo the ocean color checks when the rebuilt IMaRS ERDDAP is live:
 - Period: 2025-01-01 to 2026-12-31. Cruises REACH2–7 run from Oct 2025 to Sep 2026
   (`config.yaml: cruises`).
 
-## 1. Ocean color: old IMaRS ERDDAP (`https://erddap.marine.usf.edu/erddap`)
+## 0. New IMaRS pipeline (`moda_v2`, Dec 2026): replaces the legacy products below
+
+### Grid (from `moda_sst4_1d_gom`; expected to be shared by all new products)
+- Plate carrée, **1/96° (0.0104167°, about 1.16 km N–S)**, whole Gulf, 18–31 N, 98–78.5 W.
+- Cell **centres** at edge + 1/192°: longitudes −97.99479 … −78.50521 (1872 columns),
+  latitudes 30.99479 … 18.00521 (1248 rows, **north to south**).
+- Cell **edges** fall exactly on 89 W, 81.5 W, 26 N and 31 N, so the box is exactly
+  **720 columns × 480 rows**: longitude centres −88.99479 … −81.50521, latitude centres
+  30.99479 … 26.00521.
+- ERDDAP rounds a constraint to the nearest centre, and a box edge is equally close to
+  two centres. The scripts therefore nudge each bound inward by 0.001°.
+- This grid does **not** line up with the legacy 0.00909° grids. Products from the two
+  cannot be mixed without regridding.
+
+### Datasets
+| Dataset ID | What | Time | Notes |
+|---|---|---|---|
+| `moda_sst4_1d_gom` | MODIS-Aqua daily **night** SST4, °C, variable `sst4` | 2025-01-01 → 2026-12-14, 711 of 713 days | OB.DAAC L2 SST4 (R2019.0), binned with l2bin and mapped with l3mapgen (area interpolation). Pixels kept if `qual_sst4` ≤ 1 (best and good) and not land; **no separate quality variable**. Date is the UTC date of the night passes (about 06–11 UTC), so each day is the local night ending on that date. |
+| VIIRS ocean color, VIIRS SST | — | — | in process |
+
+### Coverage: `moda_sst4_1d_gom` over the box (stride 4)
+- Daily valid fraction: median 0.45, mean 0.44. 54 of 711 days under 5%.
+- 8-day composite: median 0.94 (10th percentile 0.82). 7-day: 0.94 (0.81).
+- Per pixel, median fraction of days valid: 0.47.
+- Cloudiest months: Nov–Jan (0.21–0.38). Clearest: Mar–Apr and Sep (about 0.5–0.6).
+- During the cruises (daily valid fraction min / median / max, and the fraction valid
+  at least once over the cruise):
+
+| Cruise | Days | Daily min / median / max | Valid at least once |
+|---|---|---|---|
+| REACH2 | 8 | 0.08 / 0.43 / 0.65 | 0.92 |
+| REACH3 | 7 | 0.40 / 0.69 / 0.87 | 0.94 |
+| REACH4 | 7 | 0.33 / 0.64 / 0.79 | 0.95 |
+| REACH5 | 10 | 0.13 / 0.41 / 0.82 | 0.94 |
+| REACH6 | 5 | 0.63 / 0.70 / 0.85 | 0.95 |
+| REACH7 | 9 | 0.22 / 0.46 / 0.67 | 0.94 |
+
+## 1. Ocean color: old IMaRS ERDDAP (legacy; being replaced) (`https://erddap.marine.usf.edu/erddap`)
 
 | Dataset ID | Sensor | Grid | 2025+ time steps | Status |
 |---|---|---|---|---|
