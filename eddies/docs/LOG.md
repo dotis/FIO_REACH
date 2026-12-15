@@ -4,6 +4,16 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-15: Legacy products are being replaced
+
+- The old IMaRS ERDDAP products (`moda_oc_1d_fl`, `vsnpp_oc_1d_fl`, `pace_oc_bgc_1d_fl`,
+  and so on) are being **replaced, not kept alongside** the new ones. All ocean color
+  and SST will come from the new pipeline on the new Gulf grid.
+- The dataset IDs in `config.yaml: erddap.datasets` are placeholders until the new IDs
+  exist.
+- Expect the old datasets to disappear. Anything needed from them for method
+  development has to be downloaded first.
+
 ## 2026-12-15: SST format confirmed
 
 - The new 1 km SST (MODIS, VIIRS) is in progress. It will be on the **same grid as the
