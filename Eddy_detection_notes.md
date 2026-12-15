@@ -1,6 +1,6 @@
 #### EDDY DETECTION FOR FIO-REACH PROJECT
 
-Area of interest: Northeast Gulf of America (26N to 31N; -89.5 to -81.5E)
+Area of interest: Northeast Gulf of America (26N to 31N; -89 to -81.5E)
 
 Times of interest:
 1. REACH2: 10/27/25 - 11/3/25 (bad weather and equipment issues, some stations were not sampled)
