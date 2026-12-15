@@ -32,6 +32,13 @@ Newest entries at the top. Record what was decided, why, and what is still open.
   `copernicusmarine`. Fixed by pinning `boto3==1.43.117` and `botocore==1.43.117`; see
   `requirements.txt`.
 
+- SWOT download complete (rerun after a WiFi outage): 801 of 802 passes saved, 564 MB,
+  0 failed. One pass had no lines inside the domain.
+  - 19 passes have all-NaN `time`. Treat them as suspect until checked.
+  - 471 passes have at least one pixel inside the product box with `ssha_karin_2`
+    finite and `ssha_karin_2_qual == 0`.
+  - Time units are seconds since 2000-01-01 (stored undecoded).
+
 ### Findings
 - **OLCI on the old ERDDAP covers South Florida only** (24–26.25 N). It needs an NE Gulf
   product on the new server.
