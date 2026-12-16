@@ -13,5 +13,5 @@ Times of interest:
 From Ben Best:
 MGET’s eddy detection tools compute the Okubo-Weiss parameter (W) from satellite altimetry data—specifically Sea Surface Height (SSH), Sea Level Anomaly (SLA), or geostrophic velocity (u, v) grids. [1, 2, 3]
 
-[Marine Geospatial Ecology Tools](https://www.aviso.altimetry.fr/en/tools-services/software/marine-geospatial-ecology-tools.html)
+[Marine Geospatial Ecology Tools](https://www.aviso.altimetry.fr/en/tools-services/software/marine-geospatial-ecology-tools.html)  
 [Automated Eddy Identification and Tracking in the Northwest Pacific Based on Conventional Altimeter and SWOT Data](https://www.mdpi.com/2072-4292/17/10/1665)
