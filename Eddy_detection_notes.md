@@ -10,5 +10,8 @@ Times of interest:
 5. REACH6: 8/10/26 - 814/26 (mooring recovery, partial number of stations sampled)
 6. REACH7: 9/8/26 - 9/16/26 (most stations sampled)
 
+From Ben Best:
+MGET’s eddy detection tools compute the Okubo-Weiss parameter (W) from satellite altimetry data—specifically Sea Surface Height (SSH), Sea Level Anomaly (SLA), or geostrophic velocity (u, v) grids. [1, 2, 3]
 
-
+[Marine Geospatial Ecology Tools](https://www.aviso.altimetry.fr/en/tools-services/software/marine-geospatial-ecology-tools.html)
+[Automated Eddy Identification and Tracking in the Northwest Pacific Based on Conventional Altimeter and SWOT Data](https://www.mdpi.com/2072-4292/17/10/1665)
