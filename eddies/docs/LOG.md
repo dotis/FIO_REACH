@@ -4,6 +4,77 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-17: New MODIS + VIIRS ocean color and SST live; eddy detection method
+
+### New datasets (all `moda_v2`, 1/96° whole-Gulf grid, with `_clim` and `_anom` layers, back to 2002/2012)
+| config key | Dataset ID | Variable | 2025+ on server |
+|---|---|---|---|
+| `chl_modis` | `moda_oc_1d_gom` | `chlor_a` (also `chlor_a_anom_log`, Kd_490, nflh, ...) | 710 days, to 2026-12-16 |
+| `chl_viirs_snpp` | `vsnpp_oc_1d_gom` | `chlor_a` | 657 days, to 2026-11-01 |
+| `sst_modis` | `moda_sst4_1d_gom` | `sst4` (night, 4 µm) | 714 days, to 2026-12-16 |
+| `sst_viirs` | `vsnpp_sstn_1d_gom` | `sst` (night, 11 µm NASA SST, `qual_sst` ≤ 1) | 654 days, to 2026-11-02 |
+
+- `coverage_check.py` now downloads in 60-day chunks. A two-year request for the ocean
+  color datasets returned HTTP 504. Chunks are cached, so an interrupted run resumes.
+- PACE and OLCI have no new-pipeline products yet. `chl_pace` still points at the
+  legacy grid as a placeholder.
+
+### Coverage over the box (stride 4; full table in `docs/data_inventory.md`)
+| | MODIS | VIIRS-SNPP | MODIS + VIIRS |
+|---|---|---|---|
+| Chl daily median | 0.23 | 0.50 | **0.62** |
+| Chl days < 5% | 191 of 710 | 48 of 657 | 28 of 654 |
+| SST daily median | 0.45 | 0.48 | **0.61** |
+| SST days < 5% | 54 of 714 | 33 of 654 | 17 of 654 |
+
+- Sensor agreement on matched pixels:
+  - Chl: log10(VIIRS/MODIS) median +0.015 (IQR 0.113).
+  - SST: VIIRS − MODIS median **+0.20 °C** (IQR 0.57 °C). Different algorithms
+    (11 µm NASA SST vs 4 µm SST4). Correct this offset before merging.
+- MODIS+VIIRS daily median per cruise, Chl / SST:
+
+| Cruise | Chl | SST |
+|---|---|---|
+| REACH2 | 0.71 | 0.56 |
+| REACH3 | 0.82 | 0.86 |
+| REACH4 | 0.74 | 0.76 |
+| REACH5 | 0.52 | 0.57 |
+| REACH6 | 0.65 | 0.86 |
+| REACH7 | 0.41 | 0.65 |
+
+### Colleague advice (`../Eddy_detection_notes.md`): MGET / Okubo-Weiss
+- MGET (Marine Geospatial Ecology Tools) detects eddies from altimetry using the
+  **Okubo-Weiss parameter** W = s_n² + s_s² − ω² (strain squared minus vorticity
+  squared), computed from geostrophic velocities. Eddy cores are where W is strongly
+  negative, typically W < −0.2 σ_W (Isern-Fontanet et al. 2003).
+- It works on the same part of the problem as our plan, detecting eddies from altimetry,
+  and from the same input: the DUACS `ugos`/`vgos` we already have.
+- The paper the colleague cites (Remote Sensing 17:1665, 2025, NW Pacific, conventional
+  altimetry + SWOT) does **not** use Okubo-Weiss:
+  - It uses **py-eddy-tracker closed SSH contours** on conventional maps and on SWOT L3
+    Expert, and criticises Okubo-Weiss in its introduction.
+  - Settings: high-pass filter at 300 km, contour step 0.4 cm, minimum 8 pixels, shape
+    error ≤ 70%.
+  - Smallest SWOT eddies reported: radius about 2–8 km, which the authors cannot confirm
+    are real. Conventional-map eddies below about 40 km radius or 1–2 cm amplitude are
+    likely artefacts.
+- **Decision (proposed, for PI review):**
+  - Primary detection: py-eddy-tracker closed contours. Reasons:
+    - Okubo-Weiss uses second derivatives of SSH, so it is noisy, especially on 2 km
+      SWOT data.
+    - Its threshold is arbitrary, and it tends to split eddies into pieces.
+    - Closed contours give an outline, an amplitude and a track, and match the AVISO
+      META atlas we will validate against.
+  - **Also compute Okubo-Weiss maps** from DUACS (and from SWOT after smoothing) as a
+    diagnostic layer, to compare with the closed-contour eddies and to plot on
+    cruise maps.
+  - Do it all in Python. MGET is an ArcGIS toolbox, and our pipeline runs in Python on
+    macOS.
+- The paper's use of **SWOT L3** strengthens the case for an AVISO account (open
+  question from 2026-12-14).
+
+---
+
 ## 2026-12-15: First new-pipeline product: MODIS-Aqua night SST4
 
 - `moda_sst4_1d_gom` is live: daily night SST4 at 1/96°, whole Gulf, 2025-01-01 to

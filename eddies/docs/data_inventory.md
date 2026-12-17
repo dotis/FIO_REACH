@@ -30,9 +30,26 @@ Redo the ocean color checks when the rebuilt IMaRS ERDDAP is live:
 | Dataset ID | What | Time | Notes |
 |---|---|---|---|
 | `moda_sst4_1d_gom` | MODIS-Aqua daily **night** SST4, °C, variable `sst4` | 2025-01-01 → 2026-12-14, 711 of 713 days | OB.DAAC L2 SST4 (R2019.0), binned with l2bin and mapped with l3mapgen (area interpolation). Pixels kept if `qual_sst4` ≤ 1 (best and good) and not land; **no separate quality variable**. Date is the UTC date of the night passes (about 06–11 UTC), so each day is the local night ending on that date. |
-| VIIRS ocean color, VIIRS SST | — | — | in process |
+| `moda_oc_1d_gom` | MODIS-Aqua daily ocean color: `chlor_a`, Kd_490, Rrs_667, nflh, par, ABI, with `_clim`/`_anom` (and `chlor_a_anom_log`) | 2002 → 2026-12-16 | OB.DAAC L2 OC R2022.0; l2bin flags LAND, CLDICE, HIGLINT |
+| `vsnpp_oc_1d_gom` | VIIRS-SNPP daily ocean color: `chlor_a`, Kd_490, Rrs_671, par, with `_clim`/`_anom` | 2012 → 2026-11-01 | OB.DAAC L2 OC R2022.0 |
+| `vsnpp_sstn_1d_gom` | VIIRS-SNPP daily **night** SST, 11 µm NASA SST, `sst` with `_clim`/`_anom` | 2012 → 2026-11-02 | `qual_sst` ≤ 1; L2 SST version 2016.2 |
 
-### Coverage: `moda_sst4_1d_gom` over the box (stride 4)
+Note: `moda_sst4_1d_gom` now also has `sst4_clim` and `sst4_anom`, and goes back to 2002.
+
+### Coverage of the new datasets over the box, 2025+ (stride 4)
+| | MODIS chl | VIIRS chl | MODIS+VIIRS chl | MODIS SST4 | VIIRS SST | MODIS+VIIRS SST |
+|---|---|---|---|---|---|---|
+| Daily median | 0.23 | 0.50 | 0.62 | 0.45 | 0.48 | 0.61 |
+| Daily mean | 0.31 | 0.49 | 0.56 | 0.44 | 0.46 | 0.57 |
+| Days < 5% | 191 / 710 | 48 / 657 | 28 / 654 | 54 / 714 | 33 / 654 | 17 / 654 |
+| 8-day median (10th pct) | 0.96 (0.78) | 0.98 (0.91) | — | 0.94 (0.82) | 0.94 (0.86) | — |
+
+Sensor agreement on matched pixels:
+- Chl: log10(VIIRS/MODIS) median +0.015, IQR 0.113.
+- SST: VIIRS − MODIS median +0.20 °C, IQR 0.57 °C.
+
+
+### Coverage: `moda_sst4_1d_gom` over the box (stride 4, checked 2026-12-15)
 - Daily valid fraction: median 0.45, mean 0.44. 54 of 711 days under 5%.
 - 8-day composite: median 0.94 (10th percentile 0.82). 7-day: 0.94 (0.81).
 - Per pixel, median fraction of days valid: 0.47.

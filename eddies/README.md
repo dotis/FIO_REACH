@@ -6,10 +6,11 @@ Detect eddies in the northeastern Gulf (26–31 N, 89–81.5 W) using:
 - DUACS altimetry (0.125°, daily)
 - SWOT KaRIn wide-swath altimetry (2 km)
 
-**Status (2026-12-14):**
-- Set-up, data checks, and altimetry and SWOT downloads are done.
-- Ocean color comes from the *old* IMaRS ERDDAP while the new one is built.
-- SST is pending the new scheme.
+**Status (2026-12-17):**
+- New-pipeline (1/96° grid) MODIS and VIIRS-SNPP ocean color and night SST are live on
+  ERDDAP and in `config.yaml`. PACE and OLCI are still pending.
+- DUACS and SWOT are downloaded.
+- Next: DINEOF set-up, and the eddy detection method (see the LOG entry for 2026-12-17).
 
 **Start with [`docs/LOG.md`](docs/LOG.md)**: it holds decisions, the reasoning behind
 them, open questions and next steps.

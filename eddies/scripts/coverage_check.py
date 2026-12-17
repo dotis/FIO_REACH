@@ -20,9 +20,22 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def griddap_url(cfg, key, stride):
-    ds = cfg["erddap"]["datasets"][key]
-    r, p = cfg["region"], cfg["period"]
+def q(sel):
+    return sel.replace("[", "%5B").replace("]", "%5D")
+
+
+def available_times(cfg, ds):
+    """Times on the server from period.start to period.end (cheap axis-only request)."""
+    p = cfg["period"]
+    url = (f"{cfg['erddap']['base_url']}/griddap/{ds['id']}.csv0?"
+           + q(f"time[({p['start']}T00:00:00Z):1:(last)]"))
+    with urllib.request.urlopen(url, timeout=300) as r:
+        t = pd.to_datetime(r.read().decode().split(), utc=True).tz_localize(None)
+    return t[t <= pd.Timestamp(p["end"]) + pd.Timedelta(days=1)]
+
+
+def griddap_url(cfg, ds, stride, t0, t1):
+    r = cfg["region"]
     # The box edges fall exactly on cell edges of the 1/96 deg grid, and ERDDAP
     # rounds a constraint to the nearest cell centre. Nudging each bound
     # inward by EPS (much less than half a cell) makes it pick the cell inside.
@@ -30,28 +43,47 @@ def griddap_url(cfg, key, stride):
     # ERDDAP latitude axis in these datasets is descending (north to south)
     sel = (
         f"{ds['var']}"
-        f"[({p['start']}T00:00:00Z):1:(last)]"
+        f"[({t0:%Y-%m-%dT%H:%M:%SZ}):1:({t1:%Y-%m-%dT%H:%M:%SZ})]"
         f"[({r['lat_max'] - eps}):{stride}:({r['lat_min'] + eps})]"
         f"[({r['lon_min'] + eps}):{stride}:({r['lon_max'] - eps})]"
     )
-    sel = sel.replace("[", "%5B").replace("]", "%5D")
-    return f"{cfg['erddap']['base_url']}/griddap/{ds['id']}.nc?{sel}", ds
+    return f"{cfg['erddap']['base_url']}/griddap/{ds['id']}.nc?{q(sel)}"
+
+
+def download(cfg, ds, stride, chunk_days):
+    """Download the box in time chunks (large single requests time out with HTTP 504).
+
+    Chunks are cached in data/raw/coverage_<id>_s<stride>/, so an interrupted
+    run resumes where it stopped.
+    """
+    times = available_times(cfg, ds)
+    cache = ROOT / "data" / "raw" / f"coverage_{ds['id']}_s{stride}"
+    cache.mkdir(parents=True, exist_ok=True)
+    chunks = pd.Series(times, index=times).groupby(
+        (times - times[0]).days // chunk_days)
+    files = []
+    for _, tc in chunks:
+        t0, t1 = tc.iloc[0], tc.iloc[-1]
+        f = cache / f"{t0:%Y%m%d}_{t1:%Y%m%d}.nc"
+        if not f.exists():
+            print(f"downloading {ds['id']} {t0:%Y-%m-%d} to {t1:%Y-%m-%d}")
+            tmp = f.with_suffix(".part")
+            urllib.request.urlretrieve(griddap_url(cfg, ds, stride, t0, t1), tmp)
+            tmp.rename(f)
+        files.append(f)
+    return xr.open_mfdataset(files, combine="by_coords")[ds["var"]].load()
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dataset_key", nargs="?", default="chl_modis")
     ap.add_argument("--stride", type=int, default=4)
+    ap.add_argument("--chunk-days", type=int, default=60)
     a = ap.parse_args()
 
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
-    url, ds = griddap_url(cfg, a.dataset_key, a.stride)
-    out = ROOT / "data" / "raw" / f"coverage_{ds['id']}_s{a.stride}.nc"
-    if not out.exists():
-        print("downloading", url)
-        urllib.request.urlretrieve(url, out)
-
-    c = xr.open_dataset(out)[ds["var"]]
+    ds = cfg["erddap"]["datasets"][a.dataset_key]
+    c = download(cfg, ds, a.stride, a.chunk_days)
     c = c.sel(time=slice(cfg["period"]["start"], cfg["period"]["end"]))
     ocean = c.notnull().any("time")          # pixels valid at least once = water
     n_ocean = int(ocean.sum())

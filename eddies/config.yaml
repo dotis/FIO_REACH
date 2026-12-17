@@ -26,14 +26,14 @@ cruises:                 # from ../Eddy_detection_notes.md
 erddap:
   base_url: "https://erddap.marine.usf.edu/erddap"   # old server, being rebuilt (Dec 2026)
   datasets:
-    # --- chlorophyll (all to be merged after cross-calibration) ---
+    # --- chlorophyll (new pipeline moda_v2, 1/96 deg whole-Gulf grid; merge after cross-calibration) ---
     chl_modis:
-      id: moda_oc_1d_fl
+      id: moda_oc_1d_gom
       var: chlor_a
     chl_viirs_snpp:
-      id: vsnpp_oc_1d_fl
+      id: vsnpp_oc_1d_gom
       var: chlor_a
-    chl_pace:            # preliminary; grid differs slightly (0.00898 deg), needs regridding
+    chl_pace:            # LEGACY grid (0.00898 deg); placeholder until a new-pipeline PACE product exists
       id: pace_oc_bgc_1d_fl
       var: chlor_a
     chl_olci_s3a:        # old server: South Florida subset only (24-26.25 N), does not reach the box
@@ -42,13 +42,13 @@ erddap:
     chl_olci_s3b:
       id: null
       var: chlor_a
-    # --- SST: 1 km MODIS and VIIRS expected on the new server ---
+    # --- SST (new pipeline, night only) ---
     sst_modis:           # new pipeline (moda_v2, 2026-12): whole Gulf, 1/96 deg, night only, qual_sst4 <= 1
       id: moda_sst4_1d_gom
       var: sst4
-    sst_viirs:
-      id: null
-      var: null
+    sst_viirs:           # new pipeline: night, 11 um NASA SST, qual_sst <= 1
+      id: vsnpp_sstn_1d_gom
+      var: sst
 
 altimetry:               # Copernicus Marine DUACS L4, daily, 0.125 deg
   # Reprocessed (MY) where available, near-real-time (NRT) after that.
