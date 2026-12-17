@@ -91,6 +91,12 @@ eddies:                  # py-eddy-tracker detection on DUACS ADT (META3.2-like 
   # DUACS maps are likely artefacts (Remote Sens. 17:1665, 2025: <~1-2 cm, <~40 km).
   robust_amplitude_m: 0.02
   robust_radius_km: 40   # effective radius
+  # Shelf check (scripts/shelf_check.py, docs/LOG.md 2026-12-17 night): robust detections
+  # over the shelf were not supported by SWOT, SST or chl. Eddies whose centre is
+  # shallower than this are drawn as "unconfirmed" on maps.
+  shelf_depth_m: 200
+  # Tracks checked by hand and not confirmed (reason in docs/LOG.md).
+  unconfirmed_tracks: [CL398, CL511, CL627, AL468]
 
 dineof:
   min_daily_coverage: 0.05   # drop days with less than 5% valid ocean pixels before DINEOF

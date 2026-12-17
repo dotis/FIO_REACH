@@ -4,6 +4,58 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-17 (night): shelf check of PET eddies, and PET maps for each cruise
+
+### Shelf check (`scripts/shelf_check.py`, pet env)
+Targets: every robust tracked eddy whose effective contour covered a site shallower
+than 300 m during a cruise: CL398 (REACH3), AL468 and CL511 (REACH4), CL627 (REACH5).
+Tests, per eddy, over the cruise window:
+- DUACS mapping error (`err_sla`) inside the contour, against the PET amplitude.
+- SWOT KaRIn passes (cruise ± 3 days): median SSHA inside the contour minus a ring at
+  R–2R; the same difference from DUACS SLA on those pixels; pixel correlation.
+- SST and chl window medians as anomalies from the median of all box pixels at the same
+  depth (removes the cross-shelf gradient), inside minus ring.
+Output: `data/products/eddies/shelf_check.csv`, `figures/shelf_check/<track>_<cruise>.png`.
+
+| Track | Window amplitude | DUACS error | SWOT in−ring (cm) | SST in−ring | log chl in−ring | Verdict |
+|---|---|---|---|---|---|---|
+| CL398 cyclone, REACH3 (C24, S15, S16) | 1.4 cm, R 35 km | 2.3 cm | no usable pass | −0.15 °C | −0.01 | not supported |
+| AL468 anticyclone, REACH4 (C25, S10) | 3.3 cm, R 68 km | 1.5 cm | −9.8, +2.5 (r −0.02, 0.82) | +0.29 °C | −0.03 | not an eddy: banana-shaped warm band wrapped round cyclone CL545 |
+| CL511 cyclone, REACH4 (C24, C26, S14–S17) | 2.0 cm, R 46 km | 1.4 cm | +6.6, −3.6 (r 0.19, 0.44) | −0.48 °C | +0.02 | not supported |
+| CL627 cyclone, REACH5 (S01, S02) | 1.2 cm, R 40 km | 1.2 cm | +2.0 (r −0.49) | +0.12 °C | +0.12 | not supported |
+
+Findings:
+- Over the cruise windows these eddies are 1–3 cm, the same size as the DUACS mapping
+  error. They pass the robust threshold on some days only.
+- SWOT over the shelf has pass-to-pass offsets and cross-swath gradients of ±10 cm
+  (residual tides, wind set-up, barotropic signals), so it cannot confirm or refute a
+  1–3 cm feature. The SWOT signs disagree between passes.
+- The SST and chl patterns follow the isobaths (cross-shelf bands), not the PET contours.
+  The −0.48 °C under CL511 is part of a cold band along the 50–200 m isobaths that
+  extends well outside the contour.
+- Conclusion: treat PET detections over the shelf as unconfirmed. Deep-water eddies
+  (AL279, AL538, CL545, the Loop Current eddy AL573) are clear in SST/chl and DUACS.
+- Config: `eddies.shelf_depth_m: 200` (eddy centre shallower = unconfirmed) and
+  `eddies.unconfirmed_tracks: [CL398, CL511, CL627, AL468]`. Site statistics in
+  `site_eddy_daily.csv` are not yet changed by this; filter on these when using them.
+
+### Cruise maps (`scripts/cruise_eddy_maps.py`, pet env)
+`figures/cruise_eddy_maps/<cruise>.png` and `all_cruises.png`, zoomed to 27–30.6 N,
+88.4–83.2 W: window-mean DUACS ADT and currents, PET effective contours each cruise day
+(thin) and on the middle day (bold), centre paths, stations and moorings.
+Robust eddies on the middle day:
+- REACH2: AL279 (12 cm) over S11/S12; cyclone CL317 (14 cm) in the SW corner.
+- REACH3: AL279 (16 cm, larger, moved NW over S11/S12/S19); CL317 (17 cm) SW.
+- REACH4: cyclone CL545 (7 cm) over S11; cyclone CL436 (18 cm) to the west;
+  unconfirmed AL468, CL511, CL524.
+- REACH5: AL538 (5 cm on the middle day) over S11–S13.
+- REACH6: Loop Current eddy AL573 (38 cm, R 143 km) in the SW corner, west of all sites;
+  unconfirmed AL637 on the WFS edge.
+- REACH7: AL573 (53 cm) SW; cyclones CL785 (11 cm) and CL788 (6 cm) on its NE flank,
+  CL788 near S19/S20.
+
+---
+
 ## 2026-12-17 (evening): py-eddy-tracker detection, tracks, and eddies at the sites
 
 ### Set-up

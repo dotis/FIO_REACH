@@ -13,6 +13,7 @@ Detect eddies in the northeastern Gulf (26–31 N, 89–81.5 W) using:
 - VIIRS-SNPP is deprecated; NOAA-20/21 will follow PACE and OLCI.
 - First-look cruise maps done (`scripts/cruise_maps.py`).
 - py-eddy-tracker detection, tracking and per-site eddy tables done; see LOG
+- Shelf check: PET eddies over the shelf are not confirmed; per-cruise PET maps done
   2026-12-17 (evening).
 
 **Start with [`docs/LOG.md`](docs/LOG.md)**: it holds decisions, the reasoning behind
@@ -30,6 +31,8 @@ them, open questions and next steps.
 | `scripts/detect_eddies.py` | **[pet env]** Daily eddy detection with py-eddy-tracker on DUACS ADT, written to `data/products/eddies/detect/` |
 | `scripts/track_eddies.py` | **[pet env]** Link detections into tracks, written to `data/products/eddies/tracks/` |
 | `scripts/eddy_sites.py` | **[pet env]** Daily eddy occupancy and distances at every station and mooring; per-cruise summary; timeline figure |
+| `scripts/shelf_check.py` | **[pet env]** Test PET eddies over the shelf against SWOT, SST, chl and DUACS error |
+| `scripts/cruise_eddy_maps.py` | **[pet env]** PET eddy map for each REACH cruise, zoomed on the sites |
 | `environment-pet.yml` | How to build the separate `pet` conda environment for py-eddy-tracker |
 | `scripts/coverage_check.py` | Daily, monthly and 7/8-day valid-pixel coverage of an ERDDAP dataset over the box |
 | `scripts/get_altimetry.py` | Download DUACS L4 from Copernicus Marine (MY + NRT), merged into one daily file |
@@ -56,6 +59,8 @@ python scripts/cruise_maps.py                  # all cruises, or e.g. REACH3 REA
 conda run -n pet python scripts/detect_eddies.py   # about 12 min for 716 days
 conda run -n pet python scripts/track_eddies.py    # about 30 s
 conda run -n pet python scripts/eddy_sites.py      # about 20 s
+conda run -n pet python scripts/shelf_check.py     # about 1 min (needs the box SST/chl downloads)
+conda run -n pet python scripts/cruise_eddy_maps.py
 ```
 
 ## Switching to the new ERDDAP
