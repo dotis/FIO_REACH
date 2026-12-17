@@ -4,6 +4,91 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-17 (later): First look: cruise maps; sensors, sites, SWOT corrections
+
+### Updates from the PI
+- **VIIRS-SNPP is deprecated.** NOAA-20 and NOAA-21 VIIRS ocean color and SST will be
+  added to ERDDAP after PACE and OLCI. SNPP data through Nov 2026 is still used for
+  these tests.
+- Sampling sites are now in the repo:
+  - `REACH_station_locations_vDB.xlsx`: 23 stations, S01–S23.
+  - `REACH_buoy_locations_vDB.xlsx`: 4 moorings, C23–C26. They sit at stations S09,
+    S16, S10 and S17.
+  - There are 2 surface and 2 subsurface moorings. Which is which is not in the file.
+    Mooring data belongs to others; the PI will ask about access.
+- The PI noted that much of the study area is West Florida Shelf, where fewer eddies are
+  expected. By station depth:
+  - 10 of 23 stations are on the shelf (< 200 m): S01, S02, S03, S07, S08, S09, S15,
+    S16, S22, S23.
+  - 13 are on the slope or in deep water (209–3029 m, around DeSoto Canyon): S04, S05,
+    S06, S10–S14, S17–S21. Slope and deep stations can be reached by mesoscale eddies,
+    including Loop Current eddies.
+- The PI has no strong view on MGET/Okubo-Weiss. The 2026-12-17 proposal stands:
+  closed SSH contours as primary, Okubo-Weiss as a diagnostic.
+
+### New code
+- `scripts/common.py`: shared helpers.
+  - `fetch_box` (one ERDDAP request for a short window at full resolution, cached in
+    `data/raw/box/`)
+  - `load_sites`, `load_duacs`
+  - `swot_passes`: keeps only the newest version of each pass (`_02` over `_01`).
+  - `swot_ssha`
+  - `okubo_weiss`
+- `scripts/get_bathymetry.py`: ETOPO1 (NOAA CoastWatch ERDDAP `etopo180`) to
+  `data/raw/etopo1.nc`.
+- `scripts/cruise_maps.py`: one 4-panel map per cruise, written to
+  `figures/cruise_maps/<cruise>.png` plus `summary.csv`.
+  - A: night SST median over the cruise window
+  - B: log chlorophyll median
+  - C: DUACS ADT, currents and Okubo-Weiss
+  - D: SWOT passes
+  - All panels: isobaths, stations and moorings.
+  - Real pixels only. VIIRS bias removed before merging: −0.20 °C for SST, −0.015 in
+    log10 chlorophyll.
+- `figures/` is git-ignored; regenerate with the scripts.
+
+### SWOT L2 lessons (important)
+- **`ssha_karin_2` on its own is not usable.** With quality flag 0 it still spans
+  ±1.8 m (2–98th percentile), because of cross-swath tilts. Add **`height_cor_xover`**
+  (crossover calibration correction, flag 0). The result spans about ±0.3 m, which is
+  realistic. This is implemented in `common.swot_ssha`, which also drops pixels within
+  10 km of the coast.
+- **Duplicate passes:** 23 of 769 cycle/pass pairs have two files (`_01` and `_02`
+  product counter, i.e. reprocessed). The reader keeps the highest counter.
+- Remaining issue: offsets of about 0.1–0.3 m between neighbouring swaths, especially
+  over the shelf (e.g. REACH2, REACH7). Likely leftover calibration error plus
+  differences in pass time. Some may be real seasonal steric height (high in Sep–Oct).
+  Treat swath-to-swath level differences with caution. Gradients within a swath are
+  more reliable. SWOT L3 would mostly fix this.
+
+### What the maps show (exploratory)
+| Cruise | SWOT passes | ADT range in box | Notes |
+|---|---|---|---|
+| REACH2 (Oct–Nov 2025) | 9 | 83 cm | Anticyclone at about 27.7 N, 86.3 W, between S11/S12 and S05/S06. Seen in DUACS, SST (warm core), low chlorophyll and a SWOT high. Cyclone to its west. |
+| REACH3 (Nov 2025) | 5 | 41 cm | Same anticyclone near 27.7 N, 86.7 W, with S12 on its edge. Warm SST core and a SWOT positive over it. Cyclone at about 27 N, 88.3 W. |
+| REACH4 (Mar 2026) | 9 | 76 cm | Loop Current or a large eddy along the SW corner (26–27 N, 88–87 W). Cyclone at 28 N, 88 W. Smaller features around S11–S13. Strong winter SST front along the shelf break. |
+| REACH5 (Apr–May 2026) | 12 | 60 cm | Cyclone at about 26.3 N, 85.7 W, seen in DUACS, SWOT (strong negative) and SST (cool core). Small anticyclone near S12. |
+| REACH6 (Aug 2026) | 3 (barely in box) | 109 cm | Large Loop Current eddy at about 27.3 N, 88 W (ADT > 1.1 m), west of S19/S20 and S12. Very clear low-chlorophyll core. SST contrast is weak in summer (about 1 °C range). |
+| REACH7 (Sep 2026) | 8 | 112 cm | Same Loop Current eddy at about 27 N, 88.5 W. Clear in chlorophyll. Weak SST contrast. |
+
+- **Mesoscale eddies reach the slope and deep stations in every cruise.** S11, S12,
+  S19 and S20 are the most often affected. Over the shelf, DUACS shows only weak
+  currents, and the Okubo-Weiss contours there are scattered small blobs, i.e. noise.
+  This confirms the noise concern from 2026-12-17.
+- **Chlorophyll** shows eddy cores best in summer, when SST contrast vanishes. **SST**
+  shows them best in winter and spring.
+- **DUACS and SWOT agree** on the large features (REACH2/3 anticyclone, REACH5
+  cyclone, REACH6/7 Loop Current eddy).
+
+### Next steps (proposal)
+1. Run py-eddy-tracker on DUACS (daily, 2025–2026, download domain) to get eddy
+   outlines and tracks. Report distance from each eddy to each station and mooring.
+2. Look for smaller features in SWOT (smoothed, within each swath) and in daily SST and
+   chlorophyll fronts on the slope and shelf break.
+3. DINEOF later, once NOAA-20/21, PACE and OLCI are available.
+
+---
+
 ## 2026-12-17: New MODIS + VIIRS ocean color and SST live; eddy detection method
 
 ### New datasets (all `moda_v2`, 1/96° whole-Gulf grid, with `_clim` and `_anom` layers, back to 2002/2012)
