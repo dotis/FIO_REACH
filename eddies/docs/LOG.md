@@ -4,6 +4,20 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-17 (late): direction for publications
+
+- PI decision: papers focus on the REACH project. Targets are paper A (physical-biological
+  setting of the REACH stations) and paper C (biological response). No stand-alone
+  methods paper; eddy-detection checks go into supporting material.
+- New theme: the West Florida Shelf chlorophyll plume (Gilbes et al. 1996, 2002; PDFs in
+  the repo root). Detect it from 8-day chl composites minus a mission (2002–present MODIS)
+  climatology, as the PI already does, and record when it covers REACH stations.
+- REACH will have CTD casts at every station, phytoplankton absorption and pigments,
+  zooplankton taxonomy and acoustics. Moorings have ADCP and CTD for 2025–2026.
+- Plan and open questions: `docs/roadmap_publication.md`.
+
+---
+
 ## 2026-12-17 (night): shelf check of PET eddies, and PET maps for each cruise
 
 ### Shelf check (`scripts/shelf_check.py`, pet env)

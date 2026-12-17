@@ -1,165 +1,272 @@
-# Improving the eddy analysis and the path to a publication
+# Improving the analysis and the path to REACH publications
 
-*Recommendations as of 2026-12-17. Background and current results:
-[`eddy_primer.md`](eddy_primer.md). Decisions as they are made: [`LOG.md`](LOG.md).*
+*Recommendations, updated 2026-12-17 after discussion with the PI. Background and current
+eddy results: [`eddy_primer.md`](eddy_primer.md). Decisions as they are made:
+[`LOG.md`](LOG.md).*
 
 ## Summary
 
-The eddy analysis now rests entirely on satellites: DUACS gridded altimetry, checked
-against SWOT, SST and chlorophyll. The biggest single improvement, and the one a
-reviewer will ask for first, is **independent in-situ validation**: the REACH moorings,
-the REACH cruise data, and public in-situ data. More satellite sensors and a longer
-altimetry record then turn a case study into statistics.
+**Scope.** Every paper focuses on the REACH project: its stations, moorings, cruises and
+the biological data collected on them. Satellite products provide the physical and
+biological context for the samples. A stand-alone methods paper is **not** a goal; the
+eddy-detection checks (e.g. the shelf check) go into supporting material.
 
-Recommended order:
-1. Public in-situ data and the 1993–present DUACS climatology (no dependencies; can start now).
-2. Request mooring and cruise data (needs the PI and data owners).
-3. Request the AVISO META eddy atlas (needs a free AVISO+ registration by the PI).
-4. Add sensors (PACE, NOAA-20/21 VIIRS, OLCI, GOES-19 SST) as they reach ERDDAP; DINEOF gap filling.
-5. Robustness tests (section 4).
-6. Write paper A (section 5).
+**Two physical drivers of variability at the REACH stations:**
+1. **Mesoscale eddies** and the Loop Current on the slope and outer shelf (done so far:
+   detection, tracking, site timelines, cruise maps).
+2. **The West Florida Shelf (WFS) chlorophyll plume**: episodic, mostly spring tongues of
+   high-chlorophyll water that extend southward along the shelf from the Big Bend /
+   Apalachicola region, and often cross the REACH stations (new; section 2).
+
+Both shape the water each station sampled. The core shared product is a **regime label
+for every station on every cruise** (section 4), which links the satellite context to the
+CTD, mooring and biological data.
+
+**Target papers:** A (physical-biological context of REACH) and C (biological response:
+phytoplankton and zooplankton). See section 6.
+
+**Recommended order of work**
+1. Plume detection from 8-day chl anomalies against a mission climatology (section 2).
+2. Station-by-cruise regime table combining eddies and plumes (section 4).
+3. Long-term context: 1993–present DUACS eddy occupancy and 2002–present plume frequency
+   at the REACH stations (section 5).
+4. In-situ data as they become available: CTD casts, moorings, biology (section 3).
+5. Add sensors (PACE, NOAA-20/21 VIIRS, OLCI, GOES-19 SST) and DINEOF gap filling.
+6. Robustness tests (section 7), then write A and C.
 
 ---
 
-## 1. Validation with in-situ data (highest priority)
+## 1. The data REACH will have
 
-### 1.1 REACH moorings (if access is granted)
-Moorings give continuous records at fixed points, which is what the daily site-by-eddy
-timeline (`data/products/eddies/site_eddy_daily.csv`) should be tested against.
+| Data | Where / when | Role |
+|---|---|---|
+| CTD casts | every station, every cruise | Water masses (salinity identifies river-influenced plume water), mixed layer and thermocline depth (eddy signature), fluorescence profiles |
+| Phytoplankton absorption | stations, cruises | Validates satellite chl and PACE; separates phytoplankton from CDOM (coloured dissolved organic matter) in river-influenced water |
+| Phytoplankton pigments (HPLC, high-performance liquid chromatography) | stations, cruises | Community composition: e.g. fucoxanthin (diatoms), alloxanthin (cryptophytes), zeaxanthin (cyanobacteria) |
+| Zooplankton taxonomy | stations, cruises | Community response to eddies and plumes |
+| Acoustics | cruises (and possibly mooring ADCP backscatter) | Zooplankton and fish distribution in the water column |
+| Moorings C23, C24 (subsurface, 45 m, 58 m) and C25, C26 (surface, 209 m, 267 m) | ADCP and CTD, deployment period 2025–2026 | Continuous currents and water properties through and between cruises |
+| Satellite: DUACS, SWOT, MODIS/VIIRS SST and chl, later PACE, NOAA-20/21, OLCI | daily, 2025–2026 (and archives) | Eddies, plumes, surface context |
+
+---
+
+## 2. The West Florida Shelf chlorophyll plume (new)
+
+### 2.1 Background (papers in the repo root)
+- **Gilbes et al. (1996)**, from CZCS (Coastal Zone Color Scanner) imagery 1979–1986 and a
+  March 1992 cruise: an episodic high-pigment plume forms mainly in **spring**, persists
+  **1–6 weeks**, and extends **more than 250 km southward** along the shelf from the
+  Cape San Blas area. Candidate causes: discharge from local rivers along the NW Florida
+  coast; seasonal steric height differences between the shelf and the deep Gulf;
+  circulation linked to the Loop Current and upwelling in the De Soto Canyon; discharge
+  from the Mississippi and Mobile rivers.
+- **Gilbes et al. (2002)**, from a March 1995 cruise and SeaWiFS (Sea-viewing Wide
+  Field-of-view Sensor) imagery for March 1998: **diatom blooms off Apalachicola Bay are
+  the precursor** of the plume; their nutrient needs, especially **silicate**, can be met
+  by **Apalachicola River** discharge, whose influence reaches more than 100 km offshore.
+  Evidence of succession: as silicate runs out, diatoms sink and **cryptophytes come to
+  dominate offshore**.
+
+These papers set up hypotheses that REACH can test with modern sensors and a full
+biological sampling programme: diatom-to-cryptophyte succession along the plume (HPLC
+pigments, absorption, PACE), river-water signature (CTD salinity), and the interaction
+of the plume with slope eddies and the Loop Current.
+
+### 2.2 Why a mission climatology
+The plume is seasonal, so anomalies relative to a recent mean (e.g. a weekly mean over a
+few years, or the rest of the season) partly remove the very signal we want. The PI's
+approach: build a **mission climatology** for each 8-day period of the year over the full
+MODIS-Aqua record (2002–present), and subtract it from each **8-day chl composite**.
+Positive anomalies then flag times and places with more chlorophyll than is normal *for
+that time of year*.
+
+### 2.3 Proposed implementation
+- Inputs: 8-day MODIS-Aqua chl composites on the new 1/96° grid, and the matching
+  mission climatology. *To confirm: whether the IMaRS pipeline's `chlor_a_clim` /
+  `chlor_a_anom` variables are this climatology, and the base period.*
+- Work in **log10 chl** (chlorophyll is roughly log-normal): anomaly = log10(chl) −
+  climatological mean of log10(chl). Optionally standardise by the climatological
+  standard deviation to compare inner and outer shelf.
+- **Plume mask** per 8-day period: connected region of anomaly above a threshold (e.g.
+  > 0.2 in log10, i.e. 1.6×), attached to the Big Bend / Apalachicola source region and
+  elongated along-shelf. Thresholds to be agreed with the PI's existing practice.
+- **Plume metrics** per period: area, southernmost latitude, distance offshore, mean
+  anomaly, and **which REACH stations and moorings are inside**.
+- **Per-cruise maps**: chl anomaly with the plume outline, PET eddy contours and the
+  stations (same style as `figures/cruise_eddy_maps/`).
+- **Drivers to line up with plume events**: Apalachicola, Suwannee, Mobile and
+  Mississippi river discharge (USGS, U.S. Geological Survey gauges); winds (NDBC buoys);
+  shelf circulation (HF radar, moorings); Loop Current position and slope eddies (DUACS).
+- **Caveat: CDOM.** In river-influenced water, standard band-ratio chl overestimates
+  chlorophyll because CDOM also absorbs blue light. The REACH phytoplankton absorption
+  measurements, and PACE's hyperspectral data, can separate the two. This matters for
+  claiming "chlorophyll plume" rather than "river water plume".
+- **Sensor continuity:** MODIS-Aqua is well past its design life. For 2025–2026 and
+  beyond, anomalies from VIIRS, PACE or OLCI need either their own climatologies or a
+  cross-calibration to MODIS.
+
+### 2.4 Plume–eddy interaction
+The plume runs along the shelf; the eddies and the Loop Current sit offshore of it.
+Where they meet, slope eddies can pull shelf water and its chlorophyll offshore (as in
+the curved band of warm water wrapped round cyclone CL545 during REACH4), and De Soto
+Canyon upwelling can feed nutrients onto the shelf. Showing these interactions at the
+REACH stations would be a distinctive result for paper A.
+
+---
+
+## 3. In-situ data
+
+### 3.1 CTD casts (every station)
+- Mixed layer depth, thermocline depth and depth of the 20 °C isotherm (or similar)
+  inside and outside eddies: tests the satellite eddy classification directly.
+- Surface salinity: identifies river-influenced plume water.
+- Fluorescence profiles: subsurface chlorophyll maxima that satellites cannot see.
+
+### 3.2 Moorings (ADCP and CTD, 2025–2026)
 
 | Mooring | Type | Depth | Co-located station | What it can test |
 |---|---|---|---|---|
-| C25 | surface | 209 m | S10 | Upper slope, where eddies come and go. ADCP: do DUACS geostrophic currents match, and does the flow rotate the right way as an eddy edge passes? Temperature at depth: thermocline pushed down by anticyclones, lifted by cyclones. |
+| C25 | surface | 209 m | S10 | Upper slope, where eddies come and go. ADCP: do DUACS geostrophic currents match, and does the flow rotate the right way as an eddy edge passes? CTD: thermocline displacement by eddies. |
 | C26 | surface | 267 m | S17 | Same as C25. |
-| C23 | subsurface | 45 m | S09 | Shelf. Tests directly whether the shelf "eddies" flagged as unconfirmed are real. |
-| C24 | subsurface | 58 m | S16 | Shelf. Cyclone CL511 covered C24 for all of REACH4; CL398 during REACH3. |
+| C23 | subsurface | 45 m | S09 | Shelf. Plume passages (salinity, along-shelf flow); whether the shelf "eddies" flagged as unconfirmed are real. |
+| C24 | subsurface | 58 m | S16 | Shelf. Cyclone CL511 covered C24 for all of REACH4 and CL398 during REACH3: direct test. |
 
-**What to ask the mooring owners for:**
-- Instruments on each mooring (ADCP, temperature chain, CTD, others) and depths.
-- Record start and end dates, and gaps.
-- Hourly or daily velocity profiles and temperature (salinity if available), from
-  2025-01-01 onward.
-- QC (quality control) level of the data, and the terms of use: co-authorship and
-  data-sharing expectations.
+Analyses once the data are in hand:
+- Vector correlation of DUACS (and SWOT, where a pass crosses) geostrophic velocity with
+  upper-layer ADCP velocity, after removing tides and inertial motion (e.g. 40-hour
+  low-pass).
+- Velocity and isotherm-depth composites for days inside / outside robust eddies.
+- Along-shelf flow and salinity during satellite-detected plume events.
+- ADCP backscatter as a continuous proxy for zooplankton (diel vertical migration),
+  linking moorings to the cruise acoustics.
 
-**Analyses once in hand:**
-- Vector correlation of DUACS (and SWOT where a pass crosses) geostrophic velocity with
-  ADCP velocity averaged over the upper layer, after removing tides and inertial motion
-  (e.g. a 40-hour low-pass filter).
-- Composites of velocity and isotherm depth for days inside / outside robust eddies.
-- For the shelf moorings: is there any rotating signal during CL398 and CL511?
+*To agree with the mooring owners: data access, QC (quality control) level, and
+co-authorship.*
 
-### 1.2 REACH cruise data
-If the cruises collected CTD profiles or shipboard ADCP, we have direct sections through
-anticyclone AL279 (REACH2, REACH3), anticyclone AL538 (REACH5) and cyclone CL545 (REACH4).
-These give the vertical structure (depth of the warm or cold core, thermocline
-displacement, nutrients and chlorophyll at depth), which satellites cannot.
-*To find out: who holds these data, and what was measured on each cruise.*
-
-### 1.3 Public in-situ data (can start now)
+### 3.3 Public in-situ data
 | Data | Source | Use |
 |---|---|---|
-| Argo float profiles | Argo GDACs (Global Data Assembly Centers) | Temperature and salinity profiles inside and outside eddies |
+| Argo float profiles | Argo GDACs (Global Data Assembly Centers) | Profiles inside and outside eddies between cruises |
 | Surface drifters | NOAA Global Drifter Program | Surface velocity; looping tracks mark eddies |
-| Gliders | GCOOS (Gulf of Mexico Coastal Ocean Observing System) and the IOOS Glider DAC | Repeated sections on the shelf and slope |
-| Moored buoys | NOAA NDBC (National Data Buoy Center); USF COMPS (Coastal Ocean Monitoring and Prediction System) | Surface temperature, currents at some sites |
-| HF radar | USF and UWF (University of West Florida) WFS HF radar, via IOOS | Hourly surface currents over the shelf; independent test of the shelf eddies |
+| Gliders | GCOOS (Gulf of Mexico Coastal Ocean Observing System) and the IOOS Glider DAC | Shelf and slope sections |
+| Moored buoys | NOAA NDBC (National Data Buoy Center); USF COMPS (Coastal Ocean Monitoring and Prediction System) | Winds, surface temperature, currents |
+| HF radar | USF and UWF (University of West Florida) WFS HF radar, via IOOS | Hourly surface currents over the shelf: plume transport and shelf eddies |
+| River discharge | USGS | Plume drivers |
 
 ---
 
-## 2. The AVISO META eddy atlas
+## 4. Station-by-cruise regime table (key shared product)
 
-The standard published eddy data set is the AVISO/CNES **META** (Mesoscale Eddy
-Trajectory Atlas), made with the same software (py-eddy-tracker) and similar settings.
+For every station on every cruise, one row with:
+- **Eddy**: inside a robust anticyclone / cyclone (track ID), distance to the nearest
+  eddy edge, Loop Current water or not (from `site_eddy_daily.csv`).
+- **Plume**: inside the plume mask, chl anomaly at the station, days since the plume
+  arrived.
+- **Surface context**: SST and chl (and later PACE community indices) at the station.
+- **In situ**: CTD salinity, mixed-layer depth, thermocline depth (when available).
+- A **regime label**, e.g. *anticyclone*, *cyclone*, *plume*, *plume + eddy edge*,
+  *ambient shelf*, *ambient slope*.
 
-- **Access:** free for research, but it requires an AVISO+ account and acceptance of
-  their license, so the request has to come from the PI.
-- **Coverage:** the reprocessed ("delayed-time") version lags real time by a year or more
-  and may not cover all of 2025–2026. A near-real-time version exists.
-- **Use:** in the overlap period, show that our detections match META. That tells
-  reviewers our set-up is standard. Our added value is the site-level analysis, the
-  multi-sensor surface signatures, SWOT, and the in-situ validation.
-
----
-
-## 3. More satellite sensors
-
-### 3.1 Ocean color
-- **PACE OCI** (Plankton, Aerosol, Cloud, ocean Ecosystem; Ocean Color Instrument):
-  hyperspectral, so it can estimate phytoplankton community composition, not just
-  chlorophyll. *How eddies change the phytoplankton community on the WFS margin* would be
-  a new result and a strong angle for a NASA-funded paper.
-- **NOAA-20 and NOAA-21 VIIRS** (replacing SNPP) and **Sentinel-3A/B OLCI** (300 m):
-  mainly more coverage on cloudy days, which makes DINEOF gap filling work better.
-
-### 3.2 SST
-- **GOES-19 ABI** (Advanced Baseline Imager on the geostationary weather satellite):
-  hourly SST at about 2 km. It catches gaps between clouds far more often than polar
-  orbiters. Probably the cheapest large gain in coverage.
-- **AMSR2** (Advanced Microwave Scanning Radiometer 2) microwave SST: about 25 km, but
-  sees through clouds. Useful for the large eddies in winter.
-
-### 3.3 What the extra coverage enables
-- **DINEOF** (Data Interpolating Empirical Orthogonal Functions) gap-filled daily SST and
-  chl (already planned).
-- **Eddy-centred composites**: average SST and chl anomalies in coordinates scaled by each
-  eddy's centre and radius, as in Gaube et al. (2014). This turns individual maps into
-  statistics with uncertainties.
+This table is what the biological analyses of paper C group by, and what paper A
+describes.
 
 ---
 
-## 4. Robustness tests reviewers will expect
+## 5. Long-term context
+
+- **Eddies:** 1993–present DUACS eddy occupancy at the REACH stations, by season. Puts
+  2025–2026 in context (was it a typical eddy period?).
+- **Plume:** 2002–present plume frequency, timing and southward extent from the MODIS
+  8-day anomalies. Was 2025 or 2026 a strong plume year? How often does the plume reach
+  each REACH station? Updates the CZCS (1979–1986) statistics of Gilbes et al. (1996)
+  with two decades of modern data.
+- **AVISO META eddy atlas** (Mesoscale Eddy Trajectory Atlas, AVISO/CNES): free for
+  research after AVISO+ registration by the PI. Matching it over the overlap period shows
+  reviewers that our detection set-up is standard.
+
+---
+
+## 6. Target papers
+
+### A. Physical-biological setting of the REACH stations (recommended first)
+*Eddies, the Loop Current and the West Florida Shelf plume as drivers of water-mass and
+chlorophyll variability across the REACH sampling grid, 2025–2026.*
+- Satellite eddy and plume timelines at each station and mooring; per-cruise maps.
+- CTD and mooring evidence for each regime (thermocline displacement in eddies, low
+  salinity in the plume, currents).
+- The main features of each cruise: anticyclone AL279 (REACH2, REACH3), cyclone CL545
+  and the plume season (REACH4, March), anticyclone AL538 (REACH5), Loop Current eddy
+  AL573 (REACH6, REACH7).
+- Long-term context (section 5); eddy-detection checks in supporting material.
+- Candidate journals: JGR Oceans, Continental Shelf Research, Frontiers in Marine Science.
+
+### C. Biological response
+*Phytoplankton and zooplankton communities across eddies and the shelf plume on the
+West Florida Shelf margin.*
+- Phytoplankton: HPLC pigments and absorption grouped by regime (section 4); test the
+  Gilbes et al. (2002) diatom-to-cryptophyte succession along the plume; PACE community
+  products validated against the REACH pigments.
+- Zooplankton: taxonomy and acoustics grouped by regime; diel migration from acoustics
+  and mooring ADCP backscatter.
+- Eddy-centred and plume-centred composites from gap-filled (DINEOF) satellite data.
+- Candidate journals: Progress in Oceanography, Limnology and Oceanography, JGR Oceans,
+  Frontiers in Marine Science.
+
+Paper C depends on the regime table from A; the two can be developed together.
+
+---
+
+## 7. Robustness tests reviewers will expect
 
 | Test | Why |
 |---|---|
-| Sensitivity to the high-pass filter (e.g. 400, 700, 1000 km) and the robust thresholds (amplitude 1–3 cm, radius 30–50 km) | Show the site occupancy and cruise results do not hinge on one choice |
-| MY vs NRT DUACS | NRT (near-real-time) maps are used after 2026-05-15; rerun when the MY (multi-year, reprocessed) product extends, and report the changes |
+| Sensitivity of eddy detection to the high-pass filter (e.g. 400, 700, 1000 km) and the robust thresholds | Results must not hinge on one choice |
+| Sensitivity of the plume mask to the anomaly threshold and the climatology base period | Same, for the plume |
+| MY vs NRT DUACS | NRT (near-real-time) maps are used after 2026-05-15; rerun with MY (multi-year, reprocessed) when available |
 | Tracking conflicts | PET logs many "conflict" warnings; quantify how many tracks are affected |
-| SWOT vs DUACS in deep water | Eddy-by-eddy comparison of edges and amplitudes; optionally run detection on the SWOT swaths themselves |
-| Record length | Two years is short. Add a 1993–present DUACS climatology of eddy occupancy at the sites so 2025–2026 can be put in context |
+| SWOT vs DUACS in deep water | Eddy-by-eddy comparison of edges and amplitudes |
+| Satellite chl vs in situ (HPLC chl, absorption) | Especially in river-influenced (high-CDOM) plume water |
 
 ---
 
-## 5. Possible papers
-
-**A. Regional observational paper (recommended).**
-*Mesoscale eddy influence on the outer West Florida Shelf and slope during FIO-REACH,
-2025–2026, from multi-satellite, SWOT and in-situ observations.*
-Content: eddy timeline at the sites, the main eddies of each cruise (AL279, AL538,
-CL545, the Loop Current eddy AL573), validation with moorings and cruise data, the
-1993–present context. Candidate journals: JGR Oceans, Continental Shelf Research,
-Frontiers in Marine Science.
-
-**B. Methods paper or section.**
-*Can gridded altimetry and SWOT detect eddies on a broad continental shelf?*
-Core: the shelf check, plus C23/C24 mooring records and HF radar. Could be a section of
-A or a short paper (Remote Sensing; Journal of Atmospheric and Oceanic Technology).
-
-**C. Biological follow-up.**
-*Eddy effects on phytoplankton biomass and community composition from PACE*, with
-eddy-centred composites. Follows once PACE and DINEOF are in place.
+## 8. More satellite sensors
+- **PACE OCI** (Plankton, Aerosol, Cloud, ocean Ecosystem; Ocean Color Instrument):
+  hyperspectral; phytoplankton community composition; CDOM separation. Central to paper C
+  and a strong NASA angle.
+- **NOAA-20 / NOAA-21 VIIRS** (Visible Infrared Imaging Radiometer Suite) and
+  **Sentinel-3A/B OLCI** (Ocean and Land Colour Instrument, 300 m): coverage, and
+  continuity after MODIS-Aqua.
+- **GOES-19 ABI** (Advanced Baseline Imager): hourly SST at about 2 km; large gain in
+  cloud-free coverage.
+- **AMSR2** (Advanced Microwave Scanning Radiometer 2): 25 km SST through clouds.
+- **DINEOF** (Data Interpolating Empirical Orthogonal Functions) gap filling once these
+  are on the IMaRS ERDDAP.
 
 ---
 
-## 6. Practical points
+## 9. Practical points
+- **Co-authorship and data terms** for mooring, CTD and biological data, agreed early.
+- **Data and code availability:** archive this repository on Zenodo with a DOI at
+  submission; cite CMEMS, PO.DAAC, OB.DAAC, IMaRS ERDDAP, USGS and py-eddy-tracker.
+- **Funding acknowledgement:** NASA (SWOT and PACE) and FIO.
 
-- **Co-authorship and data terms** for mooring and cruise data need agreeing before the
-  analysis is written up.
-- **Data and code availability** (most journals require it): archive the repository on
-  Zenodo with a DOI at submission; cite CMEMS, PO.DAAC, OB.DAAC, IMaRS ERDDAP and
-  py-eddy-tracker as in the data-source table of `eddy_primer.md`.
-- **Funding acknowledgement:** NASA (SWOT and PACE use) and FIO.
-
-## 7. Open questions for the PI
-
-- [ ] Can we get the mooring data? Which instruments and dates?
-- [ ] What was measured on the REACH cruises (CTD, ship ADCP, nutrients, chl), and who holds it?
+## 10. Open questions for the PI
+- [ ] Mooring data access, QC status, and co-authorship terms.
+- [ ] Who holds the CTD, pigment, absorption, zooplankton and acoustic data, and when will
+      they be ready?
+- [ ] The 8-day chl anomaly product: is it on the IMaRS ERDDAP (`chlor_a_anom`?), what is
+      the climatology base period, and what threshold do you use to call a plume?
 - [ ] Register with AVISO+ and request the META atlas?
-- [ ] Timeline for NOAA-20/21, PACE and OLCI on the new ERDDAP grid?
-- [ ] Is GOES-19 SST worth adding to the IMaRS pipeline, or should we pull it directly?
-- [ ] Target paper (A, B or C) and target journal?
+- [ ] Timeline for NOAA-20/21, PACE and OLCI on the new ERDDAP grid.
+- [ ] GOES-19 SST: add to the IMaRS pipeline, or pull directly?
+- [ ] Target journals for A and C.
 
 ## References
+- Gilbes, F., Tomas, C., Walsh, J. J., & Müller-Karger, F. E. (1996). An episodic
+  chlorophyll plume on the West Florida Shelf. *Continental Shelf Research*, 16(9),
+  1201–1224. (PDF in repo root.)
+- Gilbes, F., Müller-Karger, F. E., & Del Castillo, C. E. (2002). New evidence for the
+  West Florida Shelf Plume. *Continental Shelf Research*, 22, 2479–2496. (PDF in repo root.)
 - Gaube, P., McGillicuddy, D. J., Chelton, D. B., Behrenfeld, M. J., & Strutton, P. G.
   (2014). Regional variations in the influence of mesoscale eddies on near-surface
   chlorophyll. *Journal of Geophysical Research: Oceans*, 119, 8195–8220.
