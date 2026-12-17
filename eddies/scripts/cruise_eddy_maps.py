@@ -106,7 +106,7 @@ def draw(ax, name, t0, t1, cfg, look, topo, st, mo, big=True):
                         color="k", zorder=10,
                         bbox=dict(boxstyle="round,pad=0.15", fc="w", ec="none", alpha=0.75))
 
-    ax.plot(st.Longitude, st.Latitude, "o", ms=4 if big else 2.5, mfc="w", mec="k", mew=0.7, zorder=11)
+    ax.plot(st.Longitude, st.Latitude, "o", ms=7 if big else 4.5, mfc="#1a9641", mec="k", mew=0.5, zorder=11)
     ax.plot(mo.Longitude, mo.Latitude, "*", ms=11 if big else 7, mfc="#8e44ad", mec="k", mew=0.5, zorder=12)
     if big:
         for _, s in pd.concat([st, mo]).iterrows():
@@ -128,7 +128,7 @@ def legend(ax, fs=7):
          Line2D([], [], color="0.3", lw=0.8, ls=":", label="weak (< 2 cm or R < 40 km)"),
          Line2D([], [], color="0.3", lw=0.5, alpha=0.5, label="other cruise days"),
          Line2D([], [], color="0.35", lw=0.4, label="DUACS ADT, 5 cm"),
-         Line2D([], [], marker="o", ls="", mfc="w", mec="k", label="station"),
+         Line2D([], [], marker="o", ls="", ms=7, mfc="#1a9641", mec="k", mew=0.5, label="station"),
          Line2D([], [], marker="*", ls="", ms=10, mfc="#8e44ad", mec="k", label="mooring")]
     ax.legend(handles=h, loc="upper right", fontsize=fs, framealpha=0.9).set_zorder(20)
 
