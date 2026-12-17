@@ -15,3 +15,7 @@ MGET’s eddy detection tools compute the Okubo-Weiss parameter (W) from satelli
 
 [Marine Geospatial Ecology Tools](https://www.aviso.altimetry.fr/en/tools-services/software/marine-geospatial-ecology-tools.html)  
 [Automated Eddy Identification and Tracking in the Northwest Pacific Based on Conventional Altimeter and SWOT Data](https://www.mdpi.com/2072-4292/17/10/1665)
+
+Other publications of interest for plumes on West Florida shelf:
+10.1016/0278-4343(95)00065-8
+10.1016/S0278-4343(02)00102-4
