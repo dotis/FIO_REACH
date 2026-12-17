@@ -1,0 +1,32 @@
+# Separate conda environment for py-eddy-tracker (PET).
+# PET pins old matplotlib (<3.8) and zarr (<3), and the PyPI release (3.6.1, 2022)
+# pins numpy<1.23, which would break the main environment. PET is installed from a
+# pinned GitHub commit, without letting pip touch the conda-forge packages.
+#
+#   conda env create -f environment-pet.yml
+#   conda run -n pet pip install polygon3
+#   conda run -n pet pip install --no-deps \
+#     "git+https://github.com/AntSimi/py-eddy-tracker.git@229543fdf7d0a8a3e1de6c40d769185cd85ca1b7"
+#
+# Scripts that need it: detect_eddies.py, track_eddies.py, eddy_sites.py
+# (run as: conda run -n pet python scripts/<script>.py)
+name: pet
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy<2.3
+  - numba
+  - scipy
+  - matplotlib<3.8
+  - netcdf4
+  - zarr<3
+  - pint
+  - xarray
+  - pandas
+  - pyyaml
+  - openpyxl
+  - requests
+  - py-opencv
+  - dask
+  - pip

@@ -56,21 +56,41 @@ altimetry:               # Copernicus Marine DUACS L4, daily, 0.125 deg
     my:  cmems_obs-sl_glo_phy-ssh_my_allsat-l4-duacs-0.125deg_P1D
     nrt: cmems_obs-sl_glo_phy-ssh_nrt_allsat-l4-duacs-0.125deg_P1D
   variables: [adt, sla, ugos, vgos, ugosa, vgosa, err_sla]
-  # Download domain is larger than the product box so eddies that straddle
-  # the box edges are detected whole. Products are clipped to region.
+  # Whole Gulf + Yucatan Channel / NW Caribbean: wide enough for the 700 km
+  # high-pass filter used in eddy detection, and so eddies straddling the box
+  # edges are detected whole. Products are clipped to region.
   download_domain:
+    lat_min: 15.0
+    lat_max: 31.0
+    lon_min: -98.0
+    lon_max: -75.0
+
+swot:                    # NASA PO.DAAC, KaRIn L2 low-rate SSH, 2 km along-swath grid
+  short_name: SWOT_L2_LR_SSH_BASIC_D
+  domain:                # passes are subset to this area (smaller than the altimetry domain)
     lat_min: 22.0
     lat_max: 31.0
     lon_min: -92.0
     lon_max: -80.0
-
-swot:                    # NASA PO.DAAC, KaRIn L2 low-rate SSH, 2 km along-swath grid
-  short_name: SWOT_L2_LR_SSH_BASIC_D
   # Kept per pass; which height and corrections to use is decided at analysis time.
   variables: [time, ssha_karin_2, ssha_karin_2_qual, ssh_karin_2, ssh_karin_2_qual,
               ssha_karin, ssha_karin_qual, ssh_karin_uncert, mean_sea_surface_cnescls,
               geoid, internal_tide_hret, height_cor_xover, height_cor_xover_qual,
               distance_to_coast, ancillary_surface_classification_flag, rain_flag]
+
+eddies:                  # py-eddy-tracker detection on DUACS ADT (META3.2-like settings)
+  variable: adt
+  highpass_km: 700       # Bessel high-pass wavelength applied to ADT before contouring
+  step_m: 0.002          # contour interval (0.2 cm)
+  shape_error: 70        # max % shape error of the closed contour
+  pixel_min: 5           # contour must enclose 5 to 2000 grid cells
+  pixel_max: 2000
+  track_min_days: 10     # tracks shorter than this go to *_track_too_short.nc
+  virtual_max: 3         # max consecutive missed days bridged within a track
+  # "Robust" eddies for site statistics. Weaker or smaller detections on 0.125 deg
+  # DUACS maps are likely artefacts (Remote Sens. 17:1665, 2025: <~1-2 cm, <~40 km).
+  robust_amplitude_m: 0.02
+  robust_radius_km: 40   # effective radius
 
 dineof:
   min_daily_coverage: 0.05   # drop days with less than 5% valid ocean pixels before DINEOF

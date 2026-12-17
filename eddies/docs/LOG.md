@@ -4,6 +4,90 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-17 (evening): py-eddy-tracker detection, tracks, and eddies at the sites
+
+### Set-up
+- **Separate conda environment `pet`** for py-eddy-tracker (PET), described in
+  `environment-pet.yml`.
+  - The PyPI release (3.6.1, 2022) pins numpy < 1.23 and would have downgraded numpy,
+    matplotlib, SciPy, netCDF4 and numba in the main environment.
+  - Instead, PET is installed from GitHub commit `229543f` with `--no-deps`, on top of
+    conda-forge packages (numpy 1.26.4, numba 0.68.1, matplotlib 3.7.3, netCDF4 1.7.5).
+  - The main environment is unchanged.
+  - Note: cartopy in the main environment was already broken (built for numpy 1.x,
+    while numpy 2.4.6 was installed 2026-11-05). Not touched.
+- **Altimetry domain widened** to 15–31 N, 98–75 W (whole Gulf, Yucatán Channel, NW
+  Caribbean), because the 700 km high-pass filter needs room. DUACS was re-downloaded:
+  716 days to 2026-12-17, 128 × 184 grid. SWOT keeps its own domain (22–31 N, 92–80 W,
+  `config.yaml: swot.domain`); no SWOT re-download was needed.
+
+### Method (`config.yaml: eddies`; META3.2-like)
+- `scripts/detect_eddies.py`:
+  - DUACS ADT, Bessel high-pass at 700 km.
+  - Closed contours every 0.2 cm, shape error ≤ 70%, 5–2000 grid cells.
+  - The speed contour comes from DUACS `ugos`/`vgos`.
+  - Writes 716 days × 2 polarities to `data/products/eddies/detect/` (179 MB).
+  - About 1 s per day.
+- `scripts/track_eddies.py`:
+  - PET tracking (the code behind `EddyTracking`), minimum 10 days, up to 3 missed
+    days bridged.
+  - Result: 775 anticyclone and 932 cyclone tracks of ≥ 10 days, median length about
+    21–22 days, longest 396 days (anticyclone) and 321 days (cyclone).
+  - PET logs "High number of conflict" warnings (several candidate matches between
+    days). This is common in PET; not yet investigated.
+- **PET longitudes are 0–360°.** Scripts convert them to −180–180°.
+- `scripts/eddy_sites.py`, for every day and every site (23 stations + 4 moorings):
+  - Whether the site is inside an eddy's effective contour and its speed contour.
+  - That eddy's polarity, track, amplitude, radius and speed.
+  - The nearest robust eddy of each polarity.
+  - "Robust" = amplitude ≥ 2 cm **and** effective radius ≥ 40 km. Smaller or weaker
+    DUACS detections are likely artefacts (Remote Sens. 17:1665).
+  - Outputs (git-ignored, regenerate with the script):
+    `data/products/eddies/site_eddy_daily.csv` (19,332 rows),
+    `data/products/eddies/cruise_site_summary.csv`, and
+    `figures/eddy_sites_timeline.png`.
+- Check on 2025-11-22 (REACH3): PET finds the anticyclone at 27.73 N, 86.70 W
+  (amplitude 16 cm, effective radius 96 km, speed radius 54 km, speed 0.38 m/s) and the
+  cyclone at 26.80 N, 88.30 W (17 cm). Both match the cruise maps. Weak (0.5–1.6 cm),
+  small (15–56 km) detections over the shelf are kept, but flagged as not robust.
+
+### Results
+- Fraction of 2025–2026 days a site is inside a robust eddy rises with depth:
+  - Shelf sites (< 60 m): 0–4% of days.
+  - Shelf break and upper slope (150–270 m): 2–9%.
+  - Slope and deep sites: S11 (557 m) 15% anticyclone + 12% cyclone; S12 (3029 m) 23%
+    anticyclone; S19 (1125 m) 18% anticyclone.
+- **Cruises with stations inside robust eddies:**
+
+| Cruise | Sites inside | Eddy (track) |
+|---|---|---|
+| REACH2 | S11, S12 (all 8 days) | Anticyclone **AL279** |
+| REACH3 | S12 (7/7 days), S11 (3), S19 (1) | Same **AL279**. It lasted 96 days (2025-09-08 to 12-12), formed near 26.7 N, 85.8 W, drifted NW to 27.8 N, 86.5 W, amplitude up to 19 cm, typical effective radius 82 km. |
+| REACH3 | S15, S16, C24 (2 days) | Shelf cyclone CL398 (≤ 3 cm, radius about 34 km): marginal, treat with caution |
+| REACH4 | S13 (7), S10/C25 (4), S18 (1) | Anticyclone AL468 (31 days, ≤ 4 cm, radius about 43 km): weak |
+| REACH4 | S11 (7 days) | Cyclone CL545 (24 days, ≤ 8 cm) |
+| REACH4 | S14, S16, S17, C24, C26 (4), S15 (1) | Shelf/upper-slope cyclone CL511 (53 days, ≤ 4 cm, radius about 36 km): marginal |
+| REACH4 | S05 (3 days) | Anticyclone AL470 (≤ 6 cm) |
+| REACH5 | S11, S12, S13 (8 of 10 days) | Anticyclone **AL538**: 73 days (2026-04-24 to 07-05), ≤ 14 cm, radius about 69 km |
+| REACH5 | S18, S21 (3); S01, S02 (1) | Cyclones CL606 (≤ 5 cm), CL627 (≤ 2 cm): weak |
+| REACH6 | S05 (1 day) | Cyclone CL747 |
+| REACH7 | S20 (3 days) | Cyclone CL788 |
+
+- The REACH6/7 Loop Current eddy (about 27 N, 88 W) stayed **west of all sites**. No
+  station was inside it.
+- Caveat: DUACS (0.125°, with coastal altimetry issues) is least reliable over the
+  shelf. The marginal shelf cyclones (CL398, CL511, CL627) need checking against SWOT,
+  SST and chlorophyll before being believed. The mooring data, if available, would be
+  the best test.
+
+### Next steps (proposal)
+1. Check the shelf and upper-slope detections (CL398, CL511, AL468) against SWOT
+   passes and daily SST and chlorophyll.
+2. Add PET eddy outlines (effective and speed contours) to the cruise maps.
+3. Optionally run the same detection on SWOT swaths, to find smaller eddies.
+
+---
+
 ## 2026-12-17 (later): First look: cruise maps; sensors, sites, SWOT corrections
 
 ### Updates from the PI

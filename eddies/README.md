@@ -11,7 +11,9 @@ Detect eddies in the northeastern Gulf (26–31 N, 89–81.5 W) using:
   ERDDAP and in `config.yaml`. PACE and OLCI are still pending.
 - DUACS and SWOT are downloaded.
 - VIIRS-SNPP is deprecated; NOAA-20/21 will follow PACE and OLCI.
-- First-look cruise maps done (`scripts/cruise_maps.py`); see LOG 2026-12-17 (later).
+- First-look cruise maps done (`scripts/cruise_maps.py`).
+- py-eddy-tracker detection, tracking and per-site eddy tables done; see LOG
+  2026-12-17 (evening).
 
 **Start with [`docs/LOG.md`](docs/LOG.md)**: it holds decisions, the reasoning behind
 them, open questions and next steps.
@@ -25,6 +27,10 @@ them, open questions and next steps.
 | `scripts/common.py` | Shared helpers: config, ERDDAP box fetch, sites, DUACS and SWOT readers (`swot_ssha` applies the crossover correction), Okubo-Weiss |
 | `scripts/cruise_maps.py` | Exploratory 4-panel map per REACH cruise (SST, chl, DUACS + Okubo-Weiss, SWOT) with stations and moorings, saved to `figures/cruise_maps/` |
 | `scripts/get_bathymetry.py` | ETOPO1 topography for the coastline and isobaths |
+| `scripts/detect_eddies.py` | **[pet env]** Daily eddy detection with py-eddy-tracker on DUACS ADT, written to `data/products/eddies/detect/` |
+| `scripts/track_eddies.py` | **[pet env]** Link detections into tracks, written to `data/products/eddies/tracks/` |
+| `scripts/eddy_sites.py` | **[pet env]** Daily eddy occupancy and distances at every station and mooring; per-cruise summary; timeline figure |
+| `environment-pet.yml` | How to build the separate `pet` conda environment for py-eddy-tracker |
 | `scripts/coverage_check.py` | Daily, monthly and 7/8-day valid-pixel coverage of an ERDDAP dataset over the box |
 | `scripts/get_altimetry.py` | Download DUACS L4 from Copernicus Marine (MY + NRT), merged into one daily file |
 | `scripts/get_swot.py` | Download SWOT KaRIn L2 passes from PO.DAAC and keep only the part over the domain |
@@ -46,6 +52,10 @@ python scripts/get_altimetry.py                # about 1 min, about 140 MB
 python scripts/get_swot.py                     # about 800 passes; streams about 7 GB, keeps about 0.56 GB
 python scripts/get_bathymetry.py
 python scripts/cruise_maps.py                  # all cruises, or e.g. REACH3 REACH4
+# eddy detection: separate env, see environment-pet.yml
+conda run -n pet python scripts/detect_eddies.py   # about 12 min for 716 days
+conda run -n pet python scripts/track_eddies.py    # about 30 s
+conda run -n pet python scripts/eddy_sites.py      # about 20 s
 ```
 
 ## Switching to the new ERDDAP

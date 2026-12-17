@@ -5,7 +5,7 @@ Usage:
 
 Source: NASA PO.DAAC, collection set in config.yaml (swot.short_name).
 Each granule is one half-orbit pass. The script downloads it to a temporary
-folder, keeps only the swath lines that cross altimetry.download_domain, and
+folder, keeps only the swath lines that cross swot.domain, and
 writes a small file to data/raw/swot/. The full granule is then deleted.
 Passes already subset are skipped, so the script can be rerun to update.
 
@@ -43,7 +43,8 @@ def subset(src, dst, dom, keep):
 
 def main():
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
-    sw, dom = cfg["swot"], cfg["altimetry"]["download_domain"]
+    sw = cfg["swot"]
+    dom = sw["domain"]
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default=cfg["period"]["start"])
     ap.add_argument("--end", default=cfg["period"]["end"])
