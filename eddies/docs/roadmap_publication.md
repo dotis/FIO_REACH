@@ -83,8 +83,13 @@ anomaly.
 ### 2.3 Implementation
 - `scripts/chl_mission_clim.py`: streams the full daily MODIS-Aqua record
   (`moda_oc_1d_gom`, 1/96°, REACH box) from the IMaRS ERDDAP and accumulates, per pixel,
-  the mean and standard deviation of log10(chl) over all valid days
-  (STRAYLIGHT_MASK ≠ 2, as in the pipeline's own climatology). Also stores per-month
+  the mean and standard deviation of log10(chl) over all valid days, kept separately for
+  each STRAYLIGHT_MASK level so any screening can be built without downloading again.
+  Done: 8,898 days, 2002-07-04 to 2026-12-16.
+- Straylight screening (`scripts/straylight_test.py`, results in `docs/LOG.md`
+  2026-12-17 latest): levels 1 and 2 bias chl low by only about 3–5% (median), but
+  level 2 adds speckle in clear offshore water. Provisional choice: keep levels 0 and 1
+  (`plume.straylight_keep: [0, 1]`), for the PI to confirm. Also stores per-month
   statistics, so the effect of cloudier months being under-sampled can be checked (a
   month-balanced mean is saved alongside).
 - `scripts/chl_plume_8day.py`: 8-day composites for 2025–2026 (NASA standard periods,

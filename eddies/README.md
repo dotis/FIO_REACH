@@ -12,6 +12,8 @@ Detect eddies in the northeastern Gulf (26–31 N, 89–81.5 W) using:
 - DUACS and SWOT are downloaded.
 - VIIRS-SNPP is deprecated; NOAA-20/21 will follow PACE and OLCI.
 - First-look cruise maps done (`scripts/cruise_maps.py`).
+- MODIS mission chl climatology (2002-07-04 to 2026-12-16) and 8-day plume anomalies for
+  2025–2026 done; straylight test done (`docs/LOG.md`, 2026-12-17 latest).
 - py-eddy-tracker detection, tracking and per-site eddy tables done; see LOG
 - Shelf check: PET eddies over the shelf are not confirmed; per-cruise PET maps done
   2026-12-17 (evening).
@@ -35,6 +37,9 @@ them, open questions and next steps.
 | `scripts/eddy_sites.py` | **[pet env]** Daily eddy occupancy and distances at every station and mooring; per-cruise summary; timeline figure |
 | `scripts/shelf_check.py` | **[pet env]** Test PET eddies over the shelf against SWOT, SST, chl and DUACS error |
 | `scripts/cruise_eddy_maps.py` | **[pet env]** PET eddy map for each REACH cruise, zoomed on the sites |
+| `scripts/chl_mission_clim.py` | Per-pixel MODIS-Aqua mission mean of log10 chl from every daily image, kept separately per straylight level (about 2.5 h; resumable) |
+| `scripts/chl_plume_8day.py` | 8-day composites and anomalies from the mission mean for 2025+ ("plume" images), cruise overview, site timeline |
+| `scripts/straylight_test.py` | Straylight-mask test: occurrence, coverage, paired bias, climatology shift, cruise maps per screening |
 | `environment-pet.yml` | How to build the separate `pet` conda environment for py-eddy-tracker |
 | `scripts/coverage_check.py` | Daily, monthly and 7/8-day valid-pixel coverage of an ERDDAP dataset over the box |
 | `scripts/get_altimetry.py` | Download DUACS L4 from Copernicus Marine (MY + NRT), merged into one daily file |
@@ -63,6 +68,9 @@ conda run -n pet python scripts/track_eddies.py    # about 30 s
 conda run -n pet python scripts/eddy_sites.py      # about 20 s
 conda run -n pet python scripts/shelf_check.py     # about 1 min (needs the box SST/chl downloads)
 conda run -n pet python scripts/cruise_eddy_maps.py
+python scripts/chl_mission_clim.py     # about 2.5 h; keeps 2025+ daily files
+python scripts/straylight_test.py      # after the climatology
+python scripts/chl_plume_8day.py       # uses plume.straylight_keep in config.yaml
 ```
 
 ## Switching to the new ERDDAP

@@ -4,6 +4,59 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-17 (latest): mission climatology, straylight test, first plume images
+
+**Mission climatology** (`scripts/chl_mission_clim.py`): every daily MODIS-Aqua image on
+ERDDAP (`moda_oc_1d_gom`, 2002-07-04 to 2026-12-16, 8,898 days), REACH box. Per pixel the
+mean of log10(chl) is kept separately for STRAYLIGHT_MASK 0, 1 and 2, so the three screenings
+(clean [0], no2 [0,1], all [0,1,2]) come from one download. Run time about 2.5 h.
+File: `data/products/chl/modis_chl_mission_clim.nc` (not in git).
+
+**Straylight test** (`scripts/straylight_test.py`; table
+`data/products/chl/straylight_test_summary.csv`; figures in
+`figures/chl_plume/straylight_test/`):
+
+| Test | Shelf | Offshore |
+|---|---|---|
+| Share of valid obs. at level 1 (mixed), mission | 18% | 21% |
+| Share at level 2 (straylight only), mission | 19% | 30% |
+| Paired bias, level 1 − level 0 (same pixel, same 8 days), 2025+ | −0.010 (−2%) | −0.014 (−3%) |
+| Paired bias, level 2 − level 0 | −0.023 (−5%) | −0.016 (−4%) |
+| Mission mean shift, no2 − clean | −0.005 | −0.011 |
+| Mission mean shift, all − clean | −0.012 | −0.016 |
+
+Box coverage in 2025+ (median share of box pixels with data): daily 10% (clean), 16% (no2),
+23% (all); 8-day 77%, 89%, 96%.
+
+Reading:
+- The biases are small (a few percent) compared with plume anomalies of 2× or more,
+  and the interquartile range of the paired differences (about ±0.1) is the same as
+  ordinary day-to-day variability.
+- Level 2 is most common offshore and to the south (up to about 45% near 26N). In clear
+  water it adds isolated high and low pixels (speckle), visible in the REACH2 and REACH7
+  "all" maps. Level 1 shows no such pattern.
+- The large-scale anomaly patterns are the same under all three screenings.
+- Dropping level 1 costs a lot of coverage: the REACH7 8-day period falls from 78% to 57%.
+
+**Provisional choice: keep levels 0 and 1** (`plume.straylight_keep: [0, 1]`). This is the
+same rule as the pipeline's own climatology. It is left for the PI to confirm, and changing
+it means a one-line edit and a 2 min re-run.
+
+**First plume images** (`scripts/chl_plume_8day.py`; 88 periods, 2025-01-01 to 2026-11-25;
+`figures/chl_plume/`):
+- REACH4 (Mar 2026): a band of 2–3× chl on the mid-shelf, around 84–85W, from about 29.3N
+  south to 27.5N, with lower chl inshore. This is the shape of the spring plume (Gilbes et al.).
+- REACH5 (late Apr 2026): chl below the mean almost everywhere (0.3–0.5×). Spring 2026 stayed
+  low until June.
+- REACH6 (Aug 2026): high chl (over 5×) in the northwest and along the shelf edge from the
+  DeSoto Canyon to the south, reaching S18–S21. This is probably water from the Mississippi
+  side, which needs checking with salinity and CDOM.
+- REACH7 (Sep 2026): patchy highs, including the Big Bend.
+- REACH2 and REACH3 (autumn 2025): weakly below the mean.
+- Still open: the plume mask threshold, and the link to river discharge and wind.
+
+---
+
 ## 2026-12-17 (late): direction for publications
 
 - PI decision: papers focus on the REACH project. Targets are paper A (physical-biological

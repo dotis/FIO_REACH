@@ -135,7 +135,7 @@ def main():
         cb = fig.colorbar(m, ax=axs[1], shrink=0.8, label="anomaly, log10(chl / mission mean)")
         cb.set_ticks([-1, -0.5, -0.3, 0, 0.3, 0.5, 1]); cb.set_ticklabels(["0.1×", "0.3×", "0.5×", "1×", "2×", "3×", "10×"])
         base(axs[1], topo, r, st, mo)
-        axs[1].set_title("Anomaly from the MODIS mission mean (2002–2026, all days)", fontsize=8)
+        axs[1].set_title(f"Anomaly from the MODIS mission mean (2002–2026; straylight levels kept: {keep})", fontsize=8)
         fig.savefig(FIG / "8day" / f"{a:%Y%m%d}.png", dpi=110)
         plt.close(fig)
 
@@ -168,7 +168,9 @@ def main():
     ax.invert_yaxis()
     for c, (t0, t1) in cfg["cruises"].items():
         ax.axvspan(pd.Timestamp(t0), pd.Timestamp(t1) + pd.Timedelta(days=1), fill=False, ec="k", lw=1.2)
-        ax.text(pd.Timestamp(t0), -0.3, c, fontsize=7)
+    top = ax.secondary_xaxis("top")
+    mids = [pd.Timestamp(t0) + (pd.Timestamp(t1) - pd.Timestamp(t0)) / 2 for t0, t1 in cfg["cruises"].values()]
+    top.set_xticks(mids, [c.replace("REACH", "R") for c in cfg["cruises"]], fontsize=7)
     cb = fig.colorbar(m, ax=ax, label="anomaly, log10(chl / mission mean)")
     cb.set_ticks([-1, -0.5, -0.3, 0, 0.3, 0.5, 1]); cb.set_ticklabels(["0.1×", "0.3×", "0.5×", "1×", "2×", "3×", "10×"])
     ax.set_title("8-day MODIS-Aqua chl anomaly from the mission mean at each site (3×3 pixel median); "
