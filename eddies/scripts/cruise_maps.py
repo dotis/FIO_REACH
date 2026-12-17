@@ -11,7 +11,7 @@ For each cruise window (dates in config.yaml: cruises):
      the Okubo-Weiss eddy-core contour W = -0.2 sigma_W (sigma over the box).
   D  SWOT KaRIn passes in the window: SSHA = ssha_karin_2 + height_cor_xover
      (both quality flags 0, >= 10 km from coast), same colour scale as DUACS SLA.
-All panels: coastline, 50/200/1000 m isobaths, stations (dots), moorings (stars),
+All panels: coastline, 50/200/1000 m isobaths, stations (dots), moorings (stars: purple surface, amber subsurface),
 and window-mean DUACS ADT contours (every 5 cm) on A and B.
 
 Writes figures/cruise_maps/<cruise>.png and figures/cruise_maps/summary.csv.
@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from common import (ROOT, RAW, fetch_box, load_cfg, load_duacs, load_sites, okubo_weiss,
+from common import (ROOT, RAW, plot_moorings, fetch_box, load_cfg, load_duacs, load_sites, okubo_weiss,
                     swot_passes, swot_ssha)
 
 SST_BIAS_VIIRS = 0.20      # C, VIIRS-SNPP minus MODIS SST4 (docs/LOG.md 2026-12-17)
@@ -51,7 +51,7 @@ def base(ax, topo, r, st, mo, labels=True):
                     linewidths=0.5, linestyles=["-", "--", ":"], zorder=4)
     ax.clabel(cs, fmt=lambda v: f"{-v:.0f} m", fontsize=6)
     ax.plot(st.Longitude, st.Latitude, "o", ms=2.5, mfc="w", mec="k", mew=0.6, zorder=6)
-    ax.plot(mo.Longitude, mo.Latitude, "*", ms=9, mfc="m", mec="k", mew=0.5, zorder=7)
+    plot_moorings(ax, mo, ms=9, zorder=7)
     if labels:
         for _, s in st.iterrows():
             ax.annotate(s.Name, (s.Longitude, s.Latitude), xytext=(2, 2),

@@ -13,7 +13,7 @@ Each map shows, for the cruise window (config.yaml: cruises):
               listed in eddies.unconfirmed_tracks (see scripts/shelf_check.py)
       dotted  weak (below the robust thresholds), not labelled
   - the centre path of each labelled eddy over the window
-  - stations (circles) and moorings (stars), labelled
+  - stations (green circles) and moorings (stars: purple surface, amber subsurface), labelled
 Writes figures/cruise_eddy_maps/<cruise>.png and figures/cruise_eddy_maps/all_cruises.png.
 """
 import sys
@@ -26,7 +26,7 @@ import pandas as pd
 import xarray as xr
 from matplotlib.lines import Line2D
 
-from common import ROOT, RAW, load_cfg, load_duacs, load_sites
+from common import ROOT, RAW, load_cfg, load_duacs, load_sites, plot_moorings
 from eddy_sites import DET, load_day, track_lookup
 
 OUT = ROOT / "figures" / "cruise_eddy_maps"
@@ -107,7 +107,7 @@ def draw(ax, name, t0, t1, cfg, look, topo, st, mo, big=True):
                         bbox=dict(boxstyle="round,pad=0.15", fc="w", ec="none", alpha=0.75))
 
     ax.plot(st.Longitude, st.Latitude, "o", ms=7 if big else 4.5, mfc="#1a9641", mec="k", mew=0.5, zorder=11)
-    ax.plot(mo.Longitude, mo.Latitude, "*", ms=11 if big else 7, mfc="#8e44ad", mec="k", mew=0.5, zorder=12)
+    plot_moorings(ax, mo, ms=11 if big else 7, zorder=12)
     if big:
         for _, s in pd.concat([st, mo]).iterrows():
             dy = -9 if s.kind == "mooring" else 3
@@ -129,7 +129,7 @@ def legend(ax, fs=7):
          Line2D([], [], color="0.3", lw=0.5, alpha=0.5, label="other cruise days"),
          Line2D([], [], color="0.35", lw=0.4, label="DUACS ADT, 5 cm"),
          Line2D([], [], marker="o", ls="", ms=7, mfc="#1a9641", mec="k", mew=0.5, label="station"),
-         Line2D([], [], marker="*", ls="", ms=10, mfc="#8e44ad", mec="k", label="mooring")]
+         *plot_moorings(ax, pd.DataFrame(columns=["Longitude", "Latitude", "mooring_type"]))]
     ax.legend(handles=h, loc="upper right", fontsize=fs, framealpha=0.9).set_zorder(20)
 
 

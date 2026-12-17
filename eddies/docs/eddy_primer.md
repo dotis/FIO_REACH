@@ -96,7 +96,8 @@ Functions), is planned once the new sensors are on line.
 
 ### 3.5 Sampling sites
 `REACH_station_locations_vDB.xlsx` (stations S01–S23, 26–3029 m) and
-`REACH_buoy_locations_vDB.xlsx` (moorings C23–C26, co-located with S09, S16, S10, S17).
+`REACH_buoy_locations_vDB.xlsx` (moorings C23–C26, co-located with S09, S16, S10, S17). C23 and C24 are subsurface
+moorings; C25 and C26 are surface moorings (`config.yaml: moorings`).
 
 ## 4. Method
 
@@ -212,7 +213,8 @@ All are produced by the scripts and kept on the IMaRS Mac, not in git
   current from DUACS, every 0.25°. They show only the geostrophic part of the flow:
   wind-driven (Ekman), tidal and other ageostrophic currents, which often dominate on
   the shelf, are not included.
-- Green dots: stations. Purple stars: moorings. Isobaths 50 m (dotted), 200 m (dashed),
+- Green dots: stations. Stars: moorings, purple = surface (C25, C26), amber = subsurface
+  (C23, C24). Isobaths 50 m (dotted), 200 m (dashed),
   1000 m (solid).
 
 ## 7. Caveats

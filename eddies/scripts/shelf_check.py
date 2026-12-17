@@ -36,7 +36,7 @@ import xarray as xr
 from matplotlib.path import Path
 from py_eddy_tracker.observations.observation import EddiesObservations
 
-from common import ROOT, RAW, fetch_box, load_cfg, load_duacs, load_sites, swot_passes, swot_ssha
+from common import ROOT, RAW, plot_moorings, fetch_box, load_cfg, load_duacs, load_sites, swot_passes, swot_ssha
 
 TRK = ROOT / "data" / "products" / "eddies" / "tracks"
 PROD = ROOT / "data" / "products" / "eddies"
@@ -220,7 +220,7 @@ def check(tid, cruise, t0, t1, sites, cfg, topo, st, mo):
         ax.plot(mid["lon"] + 2 * mid["R_km"] / (111 * np.cos(np.deg2rad(mid["lat"]))) * np.cos(th),
                 mid["lat"] + 2 * mid["R_km"] / 111 * np.sin(th), "k:", lw=0.8, zorder=6)
         ax.plot(st.Longitude, st.Latitude, "o", ms=3, mfc="w", mec="k", mew=0.6, zorder=7)
-        ax.plot(mo.Longitude, mo.Latitude, "*", ms=9, mfc="m", mec="k", mew=0.5, zorder=8)
+        plot_moorings(ax, mo, ms=9, zorder=8)
         for _, s in pd.concat([st, mo]).iterrows():
             if ext[0] < s.Longitude < ext[1] and ext[2] < s.Latitude < ext[3]:
                 ax.annotate(s.Name, (s.Longitude, s.Latitude), xytext=(3, 3),

@@ -54,6 +54,8 @@ def load_sites():
     st = pd.read_excel(REPO / "REACH_station_locations_vDB.xlsx")
     mo = pd.read_excel(REPO / "REACH_buoy_locations_vDB.xlsx")
     st["kind"], mo["kind"] = "station", "mooring"
+    sub = load_cfg().get("moorings", {}).get("subsurface", [])
+    mo["mooring_type"] = ["subsurface" if n in sub else "surface" for n in mo.Name]
     return st, mo
 
 
@@ -101,3 +103,16 @@ def okubo_weiss(u, v, lat, lon):
     dv_dy, dv_dx = np.gradient(v, axis=0) / dy[:, None], np.gradient(v, axis=1) / dx
     sn, ss, w = du_dx - dv_dy, dv_dx + du_dy, dv_dx - du_dy
     return sn**2 + ss**2 - w**2
+
+
+MOORING_COLOR = {"surface": "#8e44ad", "subsurface": "#ffb000"}   # purple, amber
+
+
+def plot_moorings(ax, mo, ms=9, zorder=8):
+    """Moorings as stars: purple = surface, amber = subsurface. Returns legend handles."""
+    from matplotlib.lines import Line2D
+    for typ, col in MOORING_COLOR.items():
+        m = mo[mo.mooring_type == typ]
+        ax.plot(m.Longitude, m.Latitude, "*", ms=ms, mfc=col, mec="k", mew=0.5, zorder=zorder)
+    return [Line2D([], [], marker="*", ls="", ms=10, mfc=col, mec="k", mew=0.5, label=f"{typ} mooring")
+            for typ, col in MOORING_COLOR.items()]

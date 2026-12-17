@@ -15,6 +15,9 @@ region:                  # NE Gulf study box for all products (decimal degrees)
   lon_min: -89.0         # new 1/96 deg grid has a cell edge at exactly 89 W (first centre -88.99479)
   lon_max: -81.5
 
+moorings:                # positions in ../REACH_buoy_locations_vDB.xlsx; type from the PI
+  subsurface: [C23, C24] # all others are surface moorings (C25, C26)
+
 cruises:                 # from ../Eddy_detection_notes.md
   REACH2: ["2025-10-27", "2025-11-03"]
   REACH3: ["2025-11-19", "2025-11-25"]
