@@ -24,6 +24,7 @@ them, open questions and next steps.
 |---|---|
 | `config.yaml` | Box, period, cruises, ERDDAP and dataset IDs, altimetry and SWOT settings. **Edit this first when the new server is live.** |
 | `docs/eddy_primer.md` | Plain-language guide to the methods, results, data sources and acronyms (start here if new) |
+| `docs/roadmap_publication.md` | Recommended improvements, validation plan and paper options |
 | `docs/LOG.md` | Dated decision and progress log |
 | `docs/data_inventory.md` | Data sources, coverage statistics, and gaps to close |
 | `scripts/common.py` | Shared helpers: config, ERDDAP box fetch, sites, DUACS and SWOT readers (`swot_ssha` applies the crossover correction), Okubo-Weiss |
