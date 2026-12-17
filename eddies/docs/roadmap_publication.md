@@ -72,21 +72,29 @@ biological sampling programme: diatom-to-cryptophyte succession along the plume 
 pigments, absorption, PACE), river-water signature (CTD salinity), and the interaction
 of the plume with slope eddies and the Loop Current.
 
-### 2.2 Why a mission climatology
-The plume is seasonal, so anomalies relative to a recent mean (e.g. a weekly mean over a
-few years, or the rest of the season) partly remove the very signal we want. The PI's
-approach: build a **mission climatology** for each 8-day period of the year over the full
-MODIS-Aqua record (2002–present), and subtract it from each **8-day chl composite**.
-Positive anomalies then flag times and places with more chlorophyll than is normal *for
-that time of year*.
+### 2.2 Why a single mission climatology
+The plume is seasonal, so anomalies from a seasonal climatology (e.g. the 8-day-of-year
+`chlor_a_clim` carried in the IMaRS daily products) remove much of the very signal we
+want. The PI's approach, adopted here: a **single mission climatology per pixel**, built
+from every daily MODIS-Aqua image (2002-07-04 to present), with **no seasonal cycle**.
+Each **8-day composite** is compared with it, so the seasonal plume appears as a positive
+anomaly.
 
-### 2.3 Proposed implementation
-- Inputs: 8-day MODIS-Aqua chl composites on the new 1/96° grid, and the matching
-  mission climatology. *To confirm: whether the IMaRS pipeline's `chlor_a_clim` /
-  `chlor_a_anom` variables are this climatology, and the base period.*
-- Work in **log10 chl** (chlorophyll is roughly log-normal): anomaly = log10(chl) −
-  climatological mean of log10(chl). Optionally standardise by the climatological
-  standard deviation to compare inner and outer shelf.
+### 2.3 Implementation
+- `scripts/chl_mission_clim.py`: streams the full daily MODIS-Aqua record
+  (`moda_oc_1d_gom`, 1/96°, REACH box) from the IMaRS ERDDAP and accumulates, per pixel,
+  the mean and standard deviation of log10(chl) over all valid days
+  (STRAYLIGHT_MASK ≠ 2, as in the pipeline's own climatology). Also stores per-month
+  statistics, so the effect of cloudier months being under-sampled can be checked (a
+  month-balanced mean is saved alongside).
+- `scripts/chl_plume_8day.py`: 8-day composites for 2025–2026 (NASA standard periods,
+  starting day-of-year 1, 9, 17, ...), built from the daily files until the 8-day
+  composites are on ERDDAP. Composite = mean of log10 daily chl (a geometric mean,
+  consistent with the climatology). Anomaly = composite − mission mean, in log10 units
+  (+0.3 = 2×). Outputs: anomaly images per period, a cruise overview, and the anomaly at
+  every station and mooring (`site_chl_anom_8day.csv`, timeline figure).
+- When the ERDDAP 8-day composites arrive, check whether they are arithmetic means
+  (biased high relative to geometric means) before switching.
 - **Plume mask** per 8-day period: connected region of anomaly above a threshold (e.g.
   > 0.2 in log10, i.e. 1.6×), attached to the Big Bend / Apalachicola source region and
   elongated along-shelf. Thresholds to be agreed with the PI's existing practice.
@@ -253,9 +261,10 @@ Paper C depends on the regime table from A; the two can be developed together.
 ## 10. Open questions for the PI
 - [ ] Mooring data access, QC status, and co-authorship terms.
 - [ ] Who holds the CTD, pigment, absorption, zooplankton and acoustic data, and when will
-      they be ready?
-- [ ] The 8-day chl anomaly product: is it on the IMaRS ERDDAP (`chlor_a_anom`?), what is
-      the climatology base period, and what threshold do you use to call a plume?
+      they be ready? (Project about halfway through, Dec 2026: analysis in progress.)
+- [x] Climatology: single mission mean from all daily MODIS images (PI, 2026-12-17).
+- [ ] 8-day composites on ERDDAP: when, and arithmetic or geometric mean?
+- [ ] What anomaly threshold do you use to call a plume?
 - [ ] Register with AVISO+ and request the META atlas?
 - [ ] Timeline for NOAA-20/21, PACE and OLCI on the new ERDDAP grid.
 - [ ] GOES-19 SST: add to the IMaRS pipeline, or pull directly?
