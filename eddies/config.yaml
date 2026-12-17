@@ -101,6 +101,11 @@ eddies:                  # py-eddy-tracker detection on DUACS ADT (META3.2-like 
   # Tracks checked by hand and not confirmed (reason in docs/LOG.md).
   unconfirmed_tracks: [CL398, CL511, CL627, AL468]
 
+plume:                   # WFS chlorophyll plume: 8-day MODIS chl vs single mission mean
+  # STRAYLIGHT_MASK levels kept (0 clean, 1 mixed, 2 straylight only). Under test
+  # (scripts/straylight_test.py); [0, 1] matches the pipeline's own climatology.
+  straylight_keep: [0, 1]
+
 dineof:
   min_daily_coverage: 0.05   # drop days with less than 5% valid ocean pixels before DINEOF
   log_transform: [chl]       # fill log10(chl), not raw chl

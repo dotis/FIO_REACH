@@ -9,17 +9,21 @@ the end of the record), and 8-day composites are compared with it (chl_plume_8da
 
 Input: IMaRS ERDDAP `moda_oc_1d_gom` (config erddap.datasets.chl_modis), chlor_a and
 STRAYLIGHT_MASK, full 1/96 deg resolution over config `region`, streamed in 30-day
-chunks. Pixels with STRAYLIGHT_MASK == 2 (straylight only) are excluded, as in the
-pipeline's own climatology; chlor_a <= 0 is excluded.
+chunks; chlor_a <= 0 is excluded.
 
-Accumulated per calendar month (so seasonal sampling can be checked or rebalanced):
-count, sum and sum of squares of log10(chl), and sum of chl. Progress is checkpointed
-after every chunk in data/products/chl/mission_clim_accum.npz.
+STRAYLIGHT_MASK (IMaRS): 0 clean, 1 mixed, 2 straylight only. The product leaves it to the
+user whether and at what level to screen. To test this, statistics are accumulated
+separately for each mask level and per calendar month: count, sum and sum of squares of
+log10(chl), and sum of chl. Any screening can then be built without downloading again.
+Three versions are written (suffix): _all (levels 0-2), _no2 (0-1, as the pipeline's own
+8-day climatology), _clean (0 only). Progress is checkpointed every few chunks in
+data/products/chl/mission_clim_accum.npz.
 Daily chunks from 2025-01-01 on are kept in data/raw/modis_chl_daily/ for the 8-day
 composites.
 
 Output data/products/chl/modis_chl_mission_clim.nc:
-  mean_log10      mean of log10(chl) over all valid days (the plume reference)
+  for each screening suffix S in (_all, _no2, _clean):
+  mean_log10S     mean of log10(chl) over all valid days (the plume reference)
   std_log10       standard deviation of log10(chl) over all valid days
   gmean_chl       10**mean_log10 (geometric mean, mg m-3)
   mean_chl        arithmetic mean chl
@@ -87,7 +91,7 @@ def main():
     else:
         a, start, lat, lon = None, first, None, None
 
-    t0 = start
+    t0, nchunk = start, 0
     while t0 <= last:
         t1 = min(t0 + pd.Timedelta(days=CHUNK_DAYS - 1), last)
         keep = t1 >= KEEP_FROM
@@ -99,46 +103,56 @@ def main():
                 months = d.time.dt.month.values
                 if a is None:
                     lat, lon = d.latitude.values, d.longitude.values
-                    shp = (12,) + chl.shape[1:]
+                    shp = (3, 12) + chl.shape[1:]
                     a = dict(n=np.zeros(shp, np.int32), s=np.zeros(shp), ss=np.zeros(shp),
                              lin=np.zeros(shp))
-            ok = np.isfinite(chl) & (chl > 0) & (sl != 2)
-            lg = np.where(ok, np.log10(np.where(ok, chl, 1.0)), 0.0)
-            for m in np.unique(months):
-                k = months == m
-                a["n"][m - 1] += ok[k].sum(0)
-                a["s"][m - 1] += lg[k].sum(0)
-                a["ss"][m - 1] += (lg[k] ** 2).sum(0)
-                a["lin"][m - 1] += np.where(ok[k], chl[k], 0.0).sum(0)
+            valid = np.isfinite(chl) & (chl > 0)
+            lgall = np.log10(np.where(valid, chl, 1.0))
+            for lev in (0, 1, 2):
+                ok = valid & (sl == lev)
+                lg = np.where(ok, lgall, 0.0)
+                for m in np.unique(months):
+                    k = months == m
+                    a["n"][lev, m - 1] += ok[k].sum(0)
+                    a["s"][lev, m - 1] += lg[k].sum(0)
+                    a["ss"][lev, m - 1] += (lg[k] ** 2).sum(0)
+                    a["lin"][lev, m - 1] += np.where(ok[k], chl[k], 0.0).sum(0)
             if not keep:
                 f.unlink()
+            nchunk += 1
         t0 = t1 + pd.Timedelta(days=1)
-        np.savez(ACC, next=str(t0.date()), lat=lat, lon=lon, **a)
+        if nchunk % 10 == 0 or t0 > last:
+            np.savez(ACC, next=str(t0.date()), lat=lat, lon=lon, **a)
         print(f"{t1:%Y-%m-%d} done", flush=True)
 
-    n = a["n"].sum(0)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        mean = a["s"].sum(0) / n
-        std = np.sqrt(np.maximum(a["ss"].sum(0) / n - mean ** 2, 0))
-        mmean = a["s"] / a["n"]
-        bal = np.nanmean(np.where(a["n"] >= 5, mmean, np.nan), axis=0)
-        lin = a["lin"].sum(0) / n
-    nan = n == 0
     dims = ("latitude", "longitude")
+    vars_ = {}
+    for suf, levs in (("_all", [0, 1, 2]), ("_no2", [0, 1]), ("_clean", [0])):
+        A = {k: a[k][levs].sum(0) for k in ("n", "s", "ss", "lin")}     # (12, lat, lon)
+        n = A["n"].sum(0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            mean = A["s"].sum(0) / n
+            std = np.sqrt(np.maximum(A["ss"].sum(0) / n - mean ** 2, 0))
+            mmean = A["s"] / A["n"]
+            bal = np.nanmean(np.where(A["n"] >= 5, mmean, np.nan), axis=0)
+            lin = A["lin"].sum(0) / n
+        nan = n == 0
+        vars_.update({
+            f"mean_log10{suf}": (dims, np.where(nan, np.nan, mean).astype("f4")),
+            f"std_log10{suf}": (dims, np.where(nan, np.nan, std).astype("f4")),
+            f"gmean_chl{suf}": (dims, np.where(nan, np.nan, 10 ** mean).astype("f4")),
+            f"mean_chl{suf}": (dims, np.where(nan, np.nan, lin).astype("f4")),
+            f"n_days{suf}": (dims, n),
+            f"mean_log10_monthbal{suf}": (dims, bal.astype("f4")),
+            f"month_mean_log10{suf}": (("month",) + dims, mmean.astype("f4")),
+            f"month_n{suf}": (("month",) + dims, A["n"])})
     ds = xr.Dataset(
-        dict(mean_log10=(dims, np.where(nan, np.nan, mean).astype("f4")),
-             std_log10=(dims, np.where(nan, np.nan, std).astype("f4")),
-             gmean_chl=(dims, np.where(nan, np.nan, 10 ** mean).astype("f4")),
-             mean_chl=(dims, np.where(nan, np.nan, lin).astype("f4")),
-             n_days=(dims, n),
-             mean_log10_monthbal=(dims, bal.astype("f4")),
-             month_mean_log10=(("month",) + dims, mmean.astype("f4")),
-             month_n=(("month",) + dims, a["n"])),
+        vars_,
         coords=dict(latitude=lat, longitude=lon, month=np.arange(1, 13)),
         attrs=dict(title="MODIS-Aqua mission chlorophyll climatology, REACH box",
                    source=f"IMaRS ERDDAP {cfg['erddap']['datasets']['chl_modis']['id']} daily chlor_a",
                    period=f"{first:%Y-%m-%d} to {last:%Y-%m-%d}",
-                   screening="STRAYLIGHT_MASK != 2, chlor_a > 0",
+                   screening="chlor_a > 0; suffix _all: STRAYLIGHT_MASK 0-2, _no2: 0-1, _clean: 0",
                    created_by="FIO_REACH/eddies/scripts/chl_mission_clim.py"))
     ds.to_netcdf(OUT / "modis_chl_mission_clim.nc")
     print(f"wrote {OUT / 'modis_chl_mission_clim.nc'}  ({first:%Y-%m-%d} to {last:%Y-%m-%d})")

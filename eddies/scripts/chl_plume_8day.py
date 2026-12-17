@@ -7,8 +7,9 @@ chl_mission_clim.py in data/raw/modis_chl_daily/.
 
 8-day periods follow the NASA standard: each year, periods start on day-of-year 1, 9,
 17, ..., 361 (the last one is 5 or 6 days).
-Composite = mean of log10(daily chl) over the valid days of the period (STRAYLIGHT_MASK
-!= 2, chl > 0), i.e. a geometric mean, consistent with the climatology's mean_log10.
+Composite = mean of log10(daily chl) over the valid days of the period (chl > 0 and
+STRAYLIGHT_MASK in config plume.straylight_keep), i.e. a geometric mean, consistent with
+the climatology's mean_log10 for the same screening.
 Until 8-day composites are on the IMaRS ERDDAP, they are built here from the daily files.
 When they are, check how they are averaged (arithmetic means are biased high relative to
 geometric means) before switching.
@@ -75,8 +76,10 @@ def base(ax, topo, r, st, mo, labels=True):
 def main():
     cfg = load_cfg()
     r = cfg["region"]
+    keep = sorted(cfg["plume"]["straylight_keep"])
+    suf = {(0, 1, 2): "_all", (0, 1): "_no2", (0,): "_clean"}[tuple(keep)]
     clim = xr.open_dataset(PROD / "modis_chl_mission_clim.nc")
-    ref = clim.mean_log10
+    ref = clim[f"mean_log10{suf}"]
     daily = xr.open_mfdataset(sorted(DAILY.glob("modis_chl_*.nc")), combine="by_coords")
     daily = daily.sel(time=slice(START, None))
     t_end = pd.Timestamp(daily.time.values[-1])
@@ -84,7 +87,7 @@ def main():
     comps, ns, starts = [], [], []
     for a, b in periods(t_end):
         d = daily.sel(time=slice(a, b + pd.Timedelta("23h59m"))).load()
-        ok = (d.chlor_a > 0) & (d.STRAYLIGHT_MASK != 2)
+        ok = (d.chlor_a > 0) & d.STRAYLIGHT_MASK.isin(keep)
         lg = np.log10(d.chlor_a.where(ok))
         comps.append(lg.mean("time"))
         ns.append(ok.sum("time"))
@@ -96,7 +99,7 @@ def main():
     out = xr.Dataset(dict(log10_chl_8day=comp.astype("f4"), anom_log10=anom.astype("f4"),
                           n_valid_days=nval.astype("i2")),
                      attrs=dict(reference="mission mean_log10, " + clim.attrs.get("period", ""),
-                                composite="mean of log10 daily chl, STRAYLIGHT_MASK != 2",
+                                composite=f"mean of log10 daily chl, STRAYLIGHT_MASK in {keep}",
                                 created_by="FIO_REACH/eddies/scripts/chl_plume_8day.py"))
     out.to_netcdf(PROD / "modis_chl_8day_anom.nc")
     print(f"wrote {PROD / 'modis_chl_8day_anom.nc'}: {len(starts)} periods to {t_end:%Y-%m-%d}")
