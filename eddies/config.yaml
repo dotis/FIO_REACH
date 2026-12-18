@@ -102,9 +102,11 @@ eddies:                  # py-eddy-tracker detection on DUACS ADT (META3.2-like 
   unconfirmed_tracks: [CL398, CL511, CL627, AL468]
 
 plume:                   # WFS chlorophyll plume: 8-day MODIS chl vs single mission mean
-  # STRAYLIGHT_MASK levels kept (0 clean, 1 mixed, 2 straylight only). Under test
-  # (scripts/straylight_test.py); [0, 1] matches the pipeline's own climatology.
+  # STRAYLIGHT_MASK levels kept (0 clean, 1 mixed, 2 straylight only). Chosen by the PI
+  # 2026-12-18 after scripts/straylight_test.py; matches the pipeline's own climatology.
   straylight_keep: [0, 1]
+  # plume mask: 8-day anomaly above this (log10; 0.2 = 1.6x the mission mean). PI agreed 2026-12-18.
+  anom_threshold: 0.2
 
 dineof:
   min_daily_coverage: 0.05   # drop days with less than 5% valid ocean pixels before DINEOF

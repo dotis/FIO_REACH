@@ -88,8 +88,8 @@ anomaly.
   Done: 8,898 days, 2002-07-04 to 2026-12-16.
 - Straylight screening (`scripts/straylight_test.py`, results in `docs/LOG.md`
   2026-12-17 latest): levels 1 and 2 bias chl low by only about 3–5% (median), but
-  level 2 adds speckle in clear offshore water. Provisional choice: keep levels 0 and 1
-  (`plume.straylight_keep: [0, 1]`), for the PI to confirm. Also stores per-month
+  level 2 adds speckle in clear offshore water. Decided (PI, 2026-12-18): keep levels 0 and 1
+  (`plume.straylight_keep: [0, 1]`). Also stores per-month
   statistics, so the effect of cloudier months being under-sampled can be checked (a
   month-balanced mean is saved alongside).
 - `scripts/chl_plume_8day.py`: 8-day composites for 2025–2026 (NASA standard periods,
@@ -102,7 +102,7 @@ anomaly.
   (biased high relative to geometric means) before switching.
 - **Plume mask** per 8-day period: connected region of anomaly above a threshold (e.g.
   > 0.2 in log10, i.e. 1.6×), attached to the Big Bend / Apalachicola source region and
-  elongated along-shelf. Thresholds to be agreed with the PI's existing practice.
+  elongated along-shelf. Threshold agreed 2026-12-18: 0.2 (`plume.anom_threshold`).
 - **Plume metrics** per period: area, southernmost latitude, distance offshore, mean
   anomaly, and **which REACH stations and moorings are inside**.
 - **Per-cruise maps**: chl anomaly with the plume outline, PET eddy contours and the

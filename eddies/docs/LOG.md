@@ -4,6 +4,16 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-18: straylight and plume threshold decided
+
+- PI decision: keep STRAYLIGHT_MASK levels 0 and 1 (`plume.straylight_keep: [0, 1]`).
+- PI decision: plume mask threshold 0.2 in log10 anomaly (1.6× the mission mean),
+  `plume.anom_threshold`.
+- Next: compare the plume with wind and river discharge. The PI has a dashboard listing
+  the rivers of interest along the Gulf coast.
+
+---
+
 ## 2026-12-17 (latest): mission climatology, straylight test, first plume images
 
 **Mission climatology** (`scripts/chl_mission_clim.py`): every daily MODIS-Aqua image on
