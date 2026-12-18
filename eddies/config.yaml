@@ -101,12 +101,42 @@ eddies:                  # py-eddy-tracker detection on DUACS ADT (META3.2-like 
   # Tracks checked by hand and not confirmed (reason in docs/LOG.md).
   unconfirmed_tracks: [CL398, CL511, CL627, AL468]
 
+wind:                    # Copernicus Marine L4 blended scatterometer + ECMWF wind, hourly, 0.125 deg
+  datasets:
+    nrt: cmems_obs-wind_glo_phy_nrt_l4_0.125deg_PT1H     # from 2024-06-13
+    my:  cmems_obs-wind_glo_phy_my_l4_0.125deg_PT1H      # reprocessed, for long-term context later
+  variables: [eastward_wind, northward_wind, eastward_stress, northward_stress]
+  # region plus a 0.5 deg margin; daily means are made from the hourly fields
+  download_domain: {lat_min: 25.5, lat_max: 31.0, lon_min: -89.5, lon_max: -81.0}
+
+rivers:                  # USGS daily discharge (parameter 00060, ft3/s -> m3/s); the nine rivers on
+  # the REACH Grafana dashboard, west to east. Gauge numbers TO CONFIRM with the PI.
+  source: "https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items"
+  start: "2002-07-01"    # same start as the MODIS mission climatology
+  gauges:
+    Mississippi:    "07374000"   # Baton Rouge, LA
+    Pearl:          "02489500"   # near Bogalusa, LA
+    Pascagoula:     "02479000"   # near Merrill, MS
+    Tombigbee:      "02469761"   # Coffeeville L&D, AL
+    Alabama:        "02428400"   # Claiborne L&D, AL
+    Escambia:       "02375500"   # near Century, FL
+    Choctawhatchee: "02366500"   # near Bruce, FL
+    Apalachicola:   "02358000"   # Chattahoochee, FL
+    Suwannee:       "02323500"   # near Wilcox, FL
+
 plume:                   # WFS chlorophyll plume: 8-day MODIS chl vs single mission mean
   # STRAYLIGHT_MASK levels kept (0 clean, 1 mixed, 2 straylight only). Chosen by the PI
   # 2026-12-18 after scripts/straylight_test.py; matches the pipeline's own climatology.
   straylight_keep: [0, 1]
   # plume mask: 8-day anomaly above this (log10; 0.2 = 1.6x the mission mean). PI agreed 2026-12-18.
   anom_threshold: 0.2
+  # plume metrics (scripts/plume_drivers.py)
+  wfs_west_lon: -85.4      # WFS region starts east of Cape San Blas; west of it = NW shelf
+  wfs_source_lat: 29.0     # a WFS plume patch must reach north of this (Big Bend / Apalachicola source)
+  min_clear: 0.5           # region share cloud-free needed to compute a plume fraction
+  wfs_alongshelf_deg: 160  # compass direction of the WFS isobaths, downcoast (SSE)
+  wfs_wind_box: {lat_min: 27.0, lat_max: 29.0, lon_min: -85.0, lon_max: -83.2}   # open water only
+  nw_wind_box:  {lat_min: 29.0, lat_max: 30.0, lon_min: -88.5, lon_max: -85.5}   # open water only
 
 dineof:
   min_daily_coverage: 0.05   # drop days with less than 5% valid ocean pixels before DINEOF

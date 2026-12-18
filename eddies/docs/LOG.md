@@ -4,6 +4,57 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-18 (later): rivers, wind and plume drivers, first look
+
+**Rivers.** The nine rivers are the ones on the REACH Grafana dashboard (InfluxDB `disch`,
+region REACH; the PI loaded them by hand from USGS). They are now pulled straight from
+the USGS Water Data OGC API (`scripts/get_rivers.py`; no key). Gauge numbers are my
+choice, pending the PI's list. Over the last 2 years against the dashboard series:
+
+- Mississippi 07374000, Pearl 02489500, Alabama 02428400, Escambia 02375500 and
+  Choctawhatchee 02366500 match exactly (r = 1.00).
+- Apalachicola 02358000 (ratio 0.91, r 0.84), Pascagoula 02479000 (0.69, 0.89),
+  Suwannee 02323500 (0.98, 0.97) and Tombigbee 02469761 (1.09, 0.97) do not. The
+  dashboard probably uses other gauges for these; to be replaced with the PI's numbers.
+
+**Wind.** Copernicus Marine L4 hourly wind, 0.125° (`cmems_obs-wind_glo_phy_nrt_l4_0.125deg_PT1H`,
+from 2024-06-13), downloaded for the box with `scripts/get_wind.py`, then averaged to daily
+means. The product has values over land, so the averaging boxes are open water only. The
+WFS along-shelf component points toward 160° (SSE, downcoast).
+
+**Plume metrics** (`scripts/plume_drivers.py`). A plume pixel is an 8-day anomaly ≥ 0.2. For
+each region the metric is the share of the cloud-free area that is plume, computed when at
+least 50% of the region is clear. The regions are WFS (10–200 m, east of 85.4W), NW shelf
+(10–200 m, west of 85.4W) and offshore (deeper than 200 m). The WFS southern extent is the
+southernmost latitude of plume patches that reach north of 29N.
+
+First look (Jan 2025 to Nov 2026; `figures/chl_plume/drivers_timeline.png`):
+
+- **NW shelf.** The plume was large in May–Aug 2025, a wet year: the Mississippi and the
+  Mobile rivers were 1.5–3× normal in Mar–Jul 2025. It was large again in Jun–Aug 2026,
+  after a June 2026 pulse in the Pearl, Pascagoula and Mississippi. NW shelf plume fraction
+  is correlated with Mississippi discharge 3 periods (24 d) earlier (Spearman 0.69), and
+  with the Mobile and Panhandle rivers 5–6 periods (40–48 d) earlier.
+- **WFS.** Plume events occurred in Jan–Feb 2025, Jan–Mar 2026 (REACH4) and Oct–Nov 2026,
+  during the winter cold-front season. Downcoast (SSE) winds were frequent, and discharge
+  was low. In 2026 all the eastern rivers were 0.25–0.5× normal from Oct 2025 to May 2026.
+  So in these two years the WFS anomalies follow wind and season more than river
+  discharge. WFS plume fraction is correlated with WFS wind speed (0.47, lag 0) and
+  negatively with discharge.
+- **Caveats.**
+  - Winter WFS highs on the shallow shelf may partly be resuspension or CDOM affecting OC3
+    chl. This should be checked with Rrs 667/671, Kd and in-situ pigments.
+  - The southern-extent metric jumps when the inshore coastal band connects southward;
+    treat it as indicative.
+  - All drivers and metrics share the seasonal cycle, and 88 periods give few
+    independent samples. The correlations are descriptive, not a test.
+- Next: run the plume metrics over the full MODIS record (2002–2026). That gives enough
+  years to separate discharge from wind and season, and to place 2025–2026 among other
+  years. It needs the 8-day composites, either from ERDDAP once they are posted or
+  rebuilt from the daily files (about 2.5 h).
+
+---
+
 ## 2026-12-18: straylight and plume threshold decided
 
 - PI decision: keep STRAYLIGHT_MASK levels 0 and 1 (`plume.straylight_keep: [0, 1]`).
