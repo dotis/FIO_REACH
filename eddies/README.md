@@ -40,7 +40,7 @@ them, open questions and next steps.
 | `scripts/chl_mission_clim.py` | Per-pixel MODIS-Aqua mission mean of log10 chl from every daily image, kept separately per straylight level (about 2.5 h; resumable) |
 | `scripts/chl_plume_8day.py` | 8-day composites and anomalies from the mission mean for 2025+ ("plume" images), cruise overview, site timeline |
 | `scripts/straylight_test.py` | Straylight-mask test: occurrence, coverage, paired bias, climatology shift, cruise maps per screening |
-| `scripts/get_rivers.py` | USGS daily discharge (new Water Data API) for the nine dashboard rivers, 2002+ |
+| `scripts/get_rivers.py` | USGS daily discharge (new Water Data API) for the nine dashboard rivers, 2002+, on the PI's REACH gauges; gaps filled from long-record gauges (`rivers.fill_gauges`) |
 | `scripts/get_wind.py` | Copernicus Marine L4 hourly wind for the box, 2025+, and daily means |
 | `scripts/plume_drivers.py` | Plume metrics (WFS, NW shelf, offshore; WFS southern extent) vs discharge and wind; lag correlations |
 | `scripts/chl_cruise.py` | Per REACH cruise: MODIS chl composite and plume anomaly over the cruise days, plus daily chl and anomaly maps (cruise ±3 days), in `figures/chl_cruise/` |

@@ -4,6 +4,36 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-19 (night): PI's REACH gauges adopted, gaps filled
+
+The PI provided the gauges used for REACH (dashboard download commands). They replace mine
+for Pearl (same), Pascagoula 02479310 (Graham Ferry), Tombigbee 02469525 (Nanafalia),
+Apalachicola 02358754 (above Chipola Cutoff), Suwannee 02323592 (above Gopher River);
+Alabama, Escambia and Choctawhatchee were already the same. Mississippi is not on the PI list;
+Baton Rouge 07374000 is kept.
+
+Several PI gauges have short or broken records for the 2002–2024 analysis: Apalachicola is
+missing 2002-07 and 2012-15, Suwannee 2016-20, Tombigbee everything before 2014-10, Pascagoula
+most of 2005-06. `get_rivers.py` now fills those days from the old long-record gauge on the
+same river (`config.yaml: rivers.fill_gauges`) with a log10-log10 fit over the overlap:
+
+| River | Fill gauge | Fit (log Q = a + b log Qref) | r (log) | Days filled |
+|---|---|---|---|---|
+| Pascagoula | 02479000 Merrill | 0.326 + 0.919 | 0.96 | 473 |
+| Tombigbee | 02469761 Coffeeville | 0.432 + 0.839 | 0.94 | 4532 |
+| Apalachicola | 02358000 Chattahoochee | 0.764 + 0.703 | 0.92 | 3883 |
+| Suwannee | 02323500 Wilcox | 0.239 + 0.911 | 0.95 | 2181 |
+
+`discharge_filled.csv` flags filled days. 2025–2026 (the REACH years) are measured PI-gauge
+values throughout, apart from a few short gaps.
+
+Re-ran plume_drivers, plume_record, plume_tongue and plume_optics. Conclusions unchanged:
+- de-seasoned WFS plume vs Suwannee r 0.35 (lag 0), Apalachicola 0.29 (16 d), downcoast wind 0.24;
+  NW shelf vs Mississippi 0.34 (8 d);
+- Feb–May index (Spearman, all years): WFS plume vs Suwannee 0.49 (was 0.46), Apalachicola
+  0.30 (was 0.39), wind 0.39; inner shelf vs Suwannee 0.92 (was 0.94), Apalachicola 0.76;
+  tongue vs discharge about 0, vs wind 0.24.
+
 ## 2026-12-19 (later): Gilbes spring tongue, and fluorescence test of the shelf highs
 
 ### Shape-based tongue mask (`scripts/plume_tongue.py`)
