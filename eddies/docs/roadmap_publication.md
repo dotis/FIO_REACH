@@ -300,3 +300,14 @@ See `docs/LOG.md` (2026-12-19) and `figures/chl_plume/record/`.
   Mississippi water reached the deep stations during REACH6.
 - Next: a shape-based plume mask to isolate the Gilbes spring tongue, and a test of the
   winter shelf highs against Rrs 667/671 and in-situ pigments.
+
+## Update 2026-12-19 (later): tongue and optics
+See `docs/LOG.md` (2026-12-19 later), `figures/chl_plume/tongue/` and `figures/chl_plume/optics/`.
+- The Gilbes tongue is real but a winter (Jan–Mar) feature in this record, tied to downcoast
+  wind, not discharge. 2026 had an unusually high count (8 periods); REACH4 sampled a 260 km tongue.
+- Fluorescence supports the mid-shelf winter highs and the tongue (phytoplankton). Inner-shelf
+  winter highs look like sediment; spring shelf highs look like CDOM.
+- For paper C: use nFLH alongside OC3 chl, and treat spring OC3 river plumes as CDOM-affected
+  until REACH pigments say otherwise. Autumn high-nFLH water on the WFS points at *K. brevis*.
+- Next: REACH HPLC/chl and CDOM samples against the satellite classes; FWC *K. brevis* counts
+  against the autumn high-R areas; confirm gauges with the PI and re-run the driver scripts.

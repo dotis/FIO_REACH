@@ -4,6 +4,62 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-19 (later): Gilbes spring tongue, and fluorescence test of the shelf highs
+
+### Shape-based tongue mask (`scripts/plume_tongue.py`)
+Gilbes et al. (1996) describe a chl tongue from off Cape San Blas running south along the
+~40 m isobath for more than 250 km, Feb–May, lasting 1–6 weeks. Rules on the 8-day plume mask
+(anomaly ≥ 0.2 log10; settings in `config.yaml: plume.tongue`):
+- search band: mid-shelf 20–100 m, east of 85.6W; the patch must reach north of 29N;
+- length ≥ 150 km (N–S extent / cos 20°), elongation ≥ 2; "long" means ≥ 250 km;
+- narrow: median fill of the clear band width ≤ 0.6; offshore: median depth ≥ 30 m;
+- detached: contact with the 10–20 m inner-shelf edge ≤ 0.5.
+- Patches that pass the length test but fail the shape rules count as "shelfwide" events.
+
+Results (2002–2026):
+- The tongue is a winter–early-spring feature: monthly occurrence (2002–2024) Jan 0.16,
+  Feb 0.20, Mar 0.13, Apr 0.06, May 0. About 3.6 periods per year; 2025 had 3, 2026 had 8.
+- Tongue occurrence is not related to river discharge (r ≈ 0); along-shelf (downcoast)
+  wind r 0.24–0.29.
+- REACH4 coincided with a 260 km tongue.
+- The inner-shelf (10–20 m) spring plume share does follow the rivers between years:
+  Suwannee r 0.94, Apalachicola r 0.76.
+- Limitation: inside broad winter highs the detector picks whatever part crosses the
+  threshold, so some "tongues" are the edge of a shelf-wide event. `examples.png` shows the
+  12 longest for checking.
+
+### Fluorescence test (`scripts/chl_optics_record.py`, `scripts/plume_optics.py`)
+- Half-resolution (1/48°) 8-day record 2002–2026 of chlor_a, nFLH and Rrs_667 (straylight 0+1).
+- Expected nFLH rise for phytoplankton: a linear deep-water (> 200 m) nFLH–chl fit over
+  0.2–1.3 mg m⁻³, **per season** because fluorescence yield changes with light (NPQ):
+  DJF 0.063 + 0.143·chl, MAM 0.048 + 0.075·chl, JJA 0.050 + 0.053·chl, SON 0.058 + 0.074·chl.
+- R = observed nFLH rise / expected rise, on plume pixels. R ≈ 1 phytoplankton-like;
+  R ≈ 0 chl rise with no fluorescence (CDOM or sediment raising OC3).
+- Rrs_667 ratio to its mission mean indicates sediment.
+
+| Region | DJF R | DJF Rrs667 | MAM R | MAM Rrs667 | JJA R | SON R |
+|---|---|---|---|---|---|---|
+| Inner shelf 10–20 m | 0.14 | ×1.40 | −0.24 | ×0.62 | 0.17 | 0.61 |
+| Mid-shelf 20–100 m | 1.22 | ×1.24 | −0.31 | ×0.93 | 0.17 | 1.93 |
+| Tongue (≥ 30 m) | 1.30 | ×1.23 | 1.30 | ×1.11 | (9 periods) | 2.50 |
+| Offshore > 200 m | 1.47 | ×1.05 | 0.43 | ×1.14 | 0.39 (Rrs667 ×1.41) | 0.99 |
+
+Interpretation:
+- **Winter inner-shelf highs are mostly not phytoplankton**: little fluorescence and Rrs_667
+  up 40%, i.e. resuspended sediment (winter fronts) raising OC3.
+- **Winter mid-shelf highs and the tongue are fluorescence-supported**: real phytoplankton.
+- **Spring shelf highs (MAM) have no fluorescence and low red reflectance**: consistent
+  with CDOM-rich river water inflating OC3. R is negative in spring in every year on the
+  inner shelf, regardless of discharge. So the spring river link of the OC3 plume is
+  probably at least partly a CDOM signal, not biomass. Matters for paper C.
+- **Autumn mid-shelf R ≈ 2** (fluorescence well above the phytoplankton expectation) along
+  the WFS: the signature used for *Karenia brevis* detection (nFLH high for its chl).
+  A hypothesis to check against FWC red-tide counts.
+- Offshore summer Rrs_667 ×1.41 with low R: Mississippi water reaching offshore.
+- Caveats: nFLH is noisy and can be biased low in CDOM-rich or very turbid water; the
+  deep-water fit is an empirical reference, not a calibrated yield. In-situ pigments
+  (REACH HPLC, when available) are the real test.
+
 ## 2026-12-19: plume over the full MODIS record (2002-07 to 2026-11)
 
 Inputs:

@@ -47,6 +47,9 @@ them, open questions and next steps.
 | `scripts/chl_8day_record.py` | 8-day composites and plume anomalies for 2002–2024 from the daily images (about 2.5 h; resumable by year) |
 | `scripts/get_wind_record.py` | Daily wind box means 2002+ (Copernicus Marine L4: 0.25° MY before 2007, 0.125° MY, then NRT) |
 | `scripts/plume_record.py` | Full-record plume metrics: seasonal cycle, year × period, de-seasoned lag correlations, spring index |
+| `scripts/plume_tongue.py` | Shape-based mask for the Gilbes spring tongue (mid-shelf, long, narrow, detached) and shelf-wide events, 2002–2026; drivers, REACH periods |
+| `scripts/chl_optics_record.py` | Half-resolution 8-day chl, nFLH and Rrs_667 record 2002–2026 (about 75 min; resumable by year) |
+| `scripts/plume_optics.py` | Fluorescence and red-reflectance test of plume chl highs by region and season |
 | `environment-pet.yml` | How to build the separate `pet` conda environment for py-eddy-tracker |
 | `scripts/coverage_check.py` | Daily, monthly and 7/8-day valid-pixel coverage of an ERDDAP dataset over the box |
 | `scripts/get_altimetry.py` | Download DUACS L4 from Copernicus Marine (MY + NRT), merged into one daily file |
@@ -82,6 +85,8 @@ python scripts/get_rivers.py; python scripts/get_wind.py   # about 1 min and 5 m
 python scripts/plume_drivers.py
 python scripts/chl_cruise.py
 python scripts/chl_8day_record.py; python scripts/get_wind_record.py; python scripts/plume_record.py
+python scripts/plume_tongue.py
+python scripts/chl_optics_record.py; python scripts/plume_optics.py
 ```
 
 ## Switching to the new ERDDAP

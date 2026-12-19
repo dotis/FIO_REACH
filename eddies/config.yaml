@@ -137,6 +137,21 @@ plume:                   # WFS chlorophyll plume: 8-day MODIS chl vs single miss
   min_clear: 0.5           # region share cloud-free needed to compute a plume fraction
   wfs_alongshelf_deg: 160  # compass direction of the WFS isobaths, downcoast (SSE)
   wfs_wind_box: {lat_min: 27.0, lat_max: 29.0, lon_min: -85.0, lon_max: -83.2}   # open water only
+  # spring "tongue" (Gilbes et al. 1996: from off Cape San Blas southward along the ~40 m
+  # isobath, >250 km, Feb-May, 1-6 weeks); scripts/plume_tongue.py
+  tongue:
+    depth_m: [20, 100]     # mid-shelf band searched for the tongue
+    inner_depth_m: [10, 20]  # inner-shelf band, reported separately (winter coastal band)
+    west_lon: -85.6        # include the shelf just west of Cape San Blas (the source)
+    source_lat: 29.0       # the patch must reach north of this
+    min_length_km: 150     # along-shelf (N-S) extent of the patch
+    long_length_km: 250    # Gilbes-size tongue
+    min_elongation: 2.0    # major / minor axis of the patch
+    min_median_depth_m: 30 # the tongue is centred offshore of the coastal band (Gilbes: ~40 m isobath)
+    max_coast_contact: 0.5 # share of the patch's latitude rows in which it touches the 20 m (inshore) band edge;
+                           # a tongue is detached from the coastal band along most of its length
+    max_fill: 0.6          # median share of the clear band width (per latitude row) the patch may fill;
+                           # longer patches that fill more are "shelf-wide" events, not a tongue
   nw_wind_box:  {lat_min: 29.0, lat_max: 30.0, lon_min: -88.5, lon_max: -85.5}   # open water only
 
 dineof:
