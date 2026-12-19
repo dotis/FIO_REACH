@@ -4,6 +4,67 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-19: plume over the full MODIS record (2002-07 to 2026-11)
+
+Inputs:
+- 8-day composites for 2002–2024 from the daily images (`chl_8day_record.py`, 1,056
+  periods), plus 2025+.
+- Daily wind box means for 2002 on (`get_wind_record.py`): 0.25° MY to 2007-01, then
+  0.125° MY, then NRT after 2026-07-21.
+- USGS discharge (Mississippi Baton Rouge has no data before 2003-10).
+
+Analysis: `plume_record.py`; figures in `figures/chl_plume/record/`.
+
+**Seasonal cycle (2002–2024).**
+- WFS plume fraction (share of the clear 10–200 m shelf with anomaly ≥ 1.6×) peaks in
+  Dec–Feb, with a median of about 0.4–0.5. It is near zero from April to August and rises
+  again from September.
+- NW shelf peaks in July (median about 0.45), the Mississippi summer season.
+- Offshore peaks in winter, with a second peak in Jul–Sep (Mississippi water over the
+  slope).
+- So, against a single mission mean, the WFS metric mostly measures the known winter
+  chlorophyll maximum on the shelf. The spring tongue described by Gilbes et al. (1996) is
+  one part of that. To isolate the tongue, the metric needs a shape criterion (a mid-shelf,
+  along-shelf elongated patch), or the WFS needs splitting into inner and mid shelf.
+  This is still open.
+
+**2025 and 2026 in context.**
+- 2025 had the lowest annual WFS plume fraction of the record (0.08; the mean of the
+  other years is 0.2). Its autumn plume was far below normal, while its NW shelf plume in
+  May–Aug was among the largest.
+- 2026 had a WFS plume at or above normal in Feb–Mar (REACH4) and well above normal in
+  Sep–Nov, even though Apalachicola and Suwannee discharge in spring 2026 was the lowest
+  of the record.
+
+**Drivers, with the seasonal cycle removed** (Spearman, 8-day periods, driver leading):
+- WFS plume fraction:
+  - Suwannee discharge, lag 0: r = 0.35.
+  - Apalachicola, lag 24 d: r = 0.32.
+  - Downcoast (SSE) wind, lag 0: r = 0.24. Wind speed: r = 0.21.
+- WFS southern extent: farther south with downcoast wind (r = −0.20 to −0.25).
+- NW shelf plume fraction:
+  - Mississippi, lag 8 d: r = 0.34.
+  - Apalachicola, lag 16 d: r = 0.33.
+  - The Mobile rivers, lag 24 d: about 0.3.
+  - In Feb–May these rise to 0.37–0.41.
+- Spring (Feb–May) index, one value per year, n = 24:
+  - WFS plume vs Suwannee discharge: r = 0.46.
+  - vs Apalachicola: 0.39.
+  - vs along-shelf wind: 0.39.
+  - vs Mississippi: −0.19.
+  - The largest spring plumes were in 2010 (wet, with strong downcoast wind), 2003 and 2005
+    (wet).
+- Reading: the eastern rivers (Suwannee, Apalachicola) and downcoast wind both enlarge
+  the WFS plume, and neither explains much on its own. 2026 is an example of wind
+  without river input.
+
+**Caveats.**
+- Shallow-shelf winter highs may partly be resuspension or CDOM (OC3 chl).
+- Periods are autocorrelated, so the effective n is much lower than the count.
+- Four gauges still await the PI's numbers.
+
+---
+
 ## 2026-12-18 (evening): ERDDAP end-time bug fixed; cruise composites
 
 **Bug.** ERDDAP griddap picks the *nearest* time step, so a request ending at

@@ -287,3 +287,16 @@ Paper C depends on the regime table from A; the two can be developed together.
 - Pegliasco, C., et al. (2022). META3.1exp: a new global mesoscale eddy trajectory atlas
   derived from altimetry. *Earth System Science Data*, 14, 1087–1107.
 - Further references: `eddy_primer.md`, section 10.
+
+
+## Update 2026-12-19: plume over the full MODIS record
+See `docs/LOG.md` (2026-12-19) and `figures/chl_plume/record/`.
+- The WFS plume metric peaks in winter. River discharge (Suwannee, Apalachicola) and downcoast
+  wind each explain part of the variability, with the seasonal cycle removed.
+- 2025 was the weakest WFS plume year of the record. 2026 had above-normal WFS plumes
+  despite record-low spring discharge.
+- For paper A, 2025 and 2026 are good contrasting years: in 2025 the Mississippi side was wet
+  and the WFS weak; in 2026 the eastern rivers were dry, the WFS was wind-driven, and the
+  Mississippi water reached the deep stations during REACH6.
+- Next: a shape-based plume mask to isolate the Gilbes spring tongue, and a test of the
+  winter shelf highs against Rrs 667/671 and in-situ pigments.
