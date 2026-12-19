@@ -34,7 +34,7 @@ def fetch_box(key, start, end, stride=1, cfg=None):
     out = RAW / "box" / f"{ds['id']}_{ds['var']}_{t0:%Y%m%d}_{t1:%Y%m%d}_s{stride}.nc"
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
-        sel = (f"{ds['var']}[({t0:%Y-%m-%d}T00:00:00Z):1:({t1:%Y-%m-%d}T23:59:59Z)]"
+        sel = (f"{ds['var']}[({t0:%Y-%m-%d}T00:00:00Z):1:({t1:%Y-%m-%d}T00:00:00Z)]"  # ERDDAP snaps to the NEAREST step: end on the last day itself
                f"[({r['lat_max'] - EPS}):{stride}:({r['lat_min'] + EPS})]"
                f"[({r['lon_min'] + EPS}):{stride}:({r['lon_max'] - EPS})]")
         url = f"{cfg['erddap']['base_url']}/griddap/{ds['id']}.nc?{_q(sel)}"

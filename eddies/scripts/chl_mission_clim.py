@@ -51,7 +51,9 @@ CHUNK_DAYS = 30
 
 def url(cfg, t0, t1):
     ds, r = cfg["erddap"]["datasets"]["chl_modis"], cfg["region"]
-    box = (f"[({t0:%Y-%m-%d}T00:00:00Z):1:({t1:%Y-%m-%d}T23:59:59Z)]"
+    # ERDDAP picks the NEAREST time step, so the end must be the last day itself (00:00Z):
+    # T23:59:59Z would also return the next day (bug in the first run, fixed by --fix-duplicates)
+    box = (f"[({t0:%Y-%m-%d}T00:00:00Z):1:({t1:%Y-%m-%d}T00:00:00Z)]"
            f"[({r['lat_max'] - EPS}):1:({r['lat_min'] + EPS})]"
            f"[({r['lon_min'] + EPS}):1:({r['lon_max'] - EPS})]")
     q = f"{ds['var']}{box},STRAYLIGHT_MASK{box}"
@@ -125,6 +127,10 @@ def main():
             np.savez(ACC, next=str(t0.date()), lat=lat, lon=lon, **a)
         print(f"{t1:%Y-%m-%d} done", flush=True)
 
+    write(cfg, a, lat, lon, first, last)
+
+
+def write(cfg, a, lat, lon, first, last):
     dims = ("latitude", "longitude")
     vars_ = {}
     for suf, levs in (("_all", [0, 1, 2]), ("_no2", [0, 1]), ("_clean", [0])):
@@ -158,5 +164,50 @@ def main():
     print(f"wrote {OUT / 'modis_chl_mission_clim.nc'}  ({first:%Y-%m-%d} to {last:%Y-%m-%d})")
 
 
+def fix_duplicates():
+    """Remove the double-counted chunk-boundary days from the accumulators.
+
+    The first full run requested [t0, t1 23:59:59Z]; ERDDAP snapped the end to t1 + 1 day,
+    so the first day of every following chunk was counted twice. Each such day is
+    downloaded alone and subtracted once. Run once; a flag in the accumulator file prevents
+    a second application.
+    """
+    cfg = load_cfg()
+    a = dict(np.load(ACC, allow_pickle=True))
+    if "dupfix" in a:
+        print("already fixed")
+        return
+    lat, lon = a.pop("lat"), a.pop("lon")
+    a.pop("next")
+    tl = pd.read_csv(f"{cfg['erddap']['base_url']}/griddap/{cfg['erddap']['datasets']['chl_modis']['id']}.csv0?time",
+                     header=None)[0]
+    days = pd.DatetimeIndex(pd.to_datetime(tl).dt.tz_localize(None))
+    first, last = days[0], days[-1]
+    t0, n = first + pd.Timedelta(days=CHUNK_DAYS), 0
+    tmp = OUT / "_dup.nc"
+    while t0 <= last:
+        if t0 in days:
+            assert fetch(cfg, t0, t0, tmp)
+            with xr.open_dataset(tmp) as d:
+                assert d.sizes["time"] == 1
+                chl, sl, m = d.chlor_a.values[0], d.STRAYLIGHT_MASK.values[0], int(d.time.dt.month[0])
+            tmp.unlink()
+            valid = np.isfinite(chl) & (chl > 0)
+            lg = np.log10(np.where(valid, chl, 1.0))
+            for lev in (0, 1, 2):
+                ok = valid & (sl == lev)
+                a["n"][lev, m - 1] -= ok
+                a["s"][lev, m - 1] -= np.where(ok, lg, 0.0)
+                a["ss"][lev, m - 1] -= np.where(ok, lg ** 2, 0.0)
+                a["lin"][lev, m - 1] -= np.where(ok, chl, 0.0)
+            n += 1
+        t0 += pd.Timedelta(days=CHUNK_DAYS)
+    assert (a["n"] >= 0).all()
+    np.savez(ACC, next=str((last + pd.Timedelta(days=1)).date()), lat=lat, lon=lon, dupfix=n, **a)
+    print(f"subtracted {n} duplicated boundary days")
+    write(cfg, a, lat, lon, first, last)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    fix_duplicates() if "--fix-duplicates" in sys.argv else main()

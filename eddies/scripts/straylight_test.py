@@ -64,7 +64,7 @@ def main():
                              value=round(float(np.nansum(np.where(m, f * nall, 0)) / nall[m].sum()), 3)))
 
     # 2 and 3: 2025+ daily data
-    daily = xr.open_mfdataset(sorted(DAILY.glob("modis_chl_*.nc")), combine="by_coords").sel(time=slice(START, None))
+    daily = xr.open_mfdataset(sorted(DAILY.glob("modis_chl_*.nc")), combine="by_coords").drop_duplicates("time").sel(time=slice(START, None))
     t_end = pd.Timestamp(daily.time.values[-1])
     cov_day = {k: [] for k in SCREENS}
     cov_8d = {k: [] for k in SCREENS}

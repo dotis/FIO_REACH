@@ -4,6 +4,41 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-18 (evening): ERDDAP end-time bug fixed; cruise composites
+
+**Bug.** ERDDAP griddap picks the *nearest* time step, so a request ending at
+`<last day>T23:59:59Z` also returned the next day's 00:00 image. Every 30-day chunk of
+the mission climatology therefore counted its following chunk's first day twice: 296
+days, about 3%. The same happened to the 2025+ daily files and to the cached box
+windows in `common.fetch_box`.
+
+Fixes:
+- Requests now end at `<last day>T00:00:00Z`.
+- `chl_mission_clim.py --fix-duplicates` re-downloaded the 296 boundary days and
+  subtracted them once from the accumulators. The backup is
+  `mission_clim_accum_before_dupfix.npz`. The effect on the mission mean is negligible:
+  99% of pixels changed by less than ±0.002 log10 (0.5%).
+- Loaders of the daily files drop duplicate times.
+- The box cache was cleared, and cruise_maps.py and shelf_check.py were re-run. The
+  shelf-check conclusions are unchanged.
+- The 8-day anomalies and plume_drivers.py were re-run.
+- Copernicus Marine subsets select strictly inside the range and are not affected
+  (checked: no duplicated times in the DUACS and wind files).
+
+**Cruise composites** (`scripts/chl_cruise.py`, `figures/chl_cruise/`). For each cruise:
+- the geometric-mean chl over the cruise days, and its anomaly from the mission mean,
+  with the 1.6× plume threshold outlined;
+- daily chl and anomaly maps for the cruise ±3 days.
+
+Composite coverage was 79–96%. The daily maps show the plume dynamics. For example, during
+REACH4 the mid-shelf plume (84–85W) was strongest on 26 Feb and 1 Mar, moved west
+toward 85W by 3 Mar, and had weakened by 6 Mar.
+
+**Started:** `chl_8day_record.py` (2002–2024 8-day composites) and `get_wind_record.py`
+(daily wind box means 2002+) for the full-record plume analysis (`plume_record.py`).
+
+---
+
 ## 2026-12-18 (later): rivers, wind and plume drivers, first look
 
 **Rivers.** The nine rivers are the ones on the REACH Grafana dashboard (InfluxDB `disch`,

@@ -80,7 +80,7 @@ def main():
     suf = {(0, 1, 2): "_all", (0, 1): "_no2", (0,): "_clean"}[tuple(keep)]
     clim = xr.open_dataset(PROD / "modis_chl_mission_clim.nc")
     ref = clim[f"mean_log10{suf}"]
-    daily = xr.open_mfdataset(sorted(DAILY.glob("modis_chl_*.nc")), combine="by_coords")
+    daily = xr.open_mfdataset(sorted(DAILY.glob("modis_chl_*.nc")), combine="by_coords").drop_duplicates("time")
     daily = daily.sel(time=slice(START, None))
     t_end = pd.Timestamp(daily.time.values[-1])
 

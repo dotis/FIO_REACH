@@ -43,6 +43,10 @@ them, open questions and next steps.
 | `scripts/get_rivers.py` | USGS daily discharge (new Water Data API) for the nine dashboard rivers, 2002+ |
 | `scripts/get_wind.py` | Copernicus Marine L4 hourly wind for the box, 2025+, and daily means |
 | `scripts/plume_drivers.py` | Plume metrics (WFS, NW shelf, offshore; WFS southern extent) vs discharge and wind; lag correlations |
+| `scripts/chl_cruise.py` | Per REACH cruise: MODIS chl composite and plume anomaly over the cruise days, plus daily chl and anomaly maps (cruise ±3 days), in `figures/chl_cruise/` |
+| `scripts/chl_8day_record.py` | 8-day composites and plume anomalies for 2002–2024 from the daily images (about 2.5 h; resumable by year) |
+| `scripts/get_wind_record.py` | Daily wind box means 2002+ (Copernicus Marine L4: 0.25° MY before 2007, 0.125° MY, then NRT) |
+| `scripts/plume_record.py` | Full-record plume metrics: seasonal cycle, year × period, de-seasoned lag correlations, spring index |
 | `environment-pet.yml` | How to build the separate `pet` conda environment for py-eddy-tracker |
 | `scripts/coverage_check.py` | Daily, monthly and 7/8-day valid-pixel coverage of an ERDDAP dataset over the box |
 | `scripts/get_altimetry.py` | Download DUACS L4 from Copernicus Marine (MY + NRT), merged into one daily file |
@@ -76,6 +80,8 @@ python scripts/straylight_test.py      # after the climatology
 python scripts/chl_plume_8day.py       # uses plume.straylight_keep in config.yaml
 python scripts/get_rivers.py; python scripts/get_wind.py   # about 1 min and 5 min
 python scripts/plume_drivers.py
+python scripts/chl_cruise.py
+python scripts/chl_8day_record.py; python scripts/get_wind_record.py; python scripts/plume_record.py
 ```
 
 ## Switching to the new ERDDAP

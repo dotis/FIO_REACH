@@ -104,7 +104,8 @@ eddies:                  # py-eddy-tracker detection on DUACS ADT (META3.2-like 
 wind:                    # Copernicus Marine L4 blended scatterometer + ECMWF wind, hourly, 0.125 deg
   datasets:
     nrt: cmems_obs-wind_glo_phy_nrt_l4_0.125deg_PT1H     # from 2024-06-13
-    my:  cmems_obs-wind_glo_phy_my_l4_0.125deg_PT1H      # reprocessed, for long-term context later
+    my:  cmems_obs-wind_glo_phy_my_l4_0.125deg_PT1H      # reprocessed, from 2007-01-11
+    my_025: cmems_obs-wind_glo_phy_my_l4_0.25deg_PT1H    # reprocessed 0.25 deg, 1994-06 to 2009-10 (used before 2007)
   variables: [eastward_wind, northward_wind, eastward_stress, northward_stress]
   # region plus a 0.5 deg margin; daily means are made from the hourly fields
   download_domain: {lat_min: 25.5, lat_max: 31.0, lon_min: -89.5, lon_max: -81.0}

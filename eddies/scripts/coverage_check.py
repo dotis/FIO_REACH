@@ -71,7 +71,7 @@ def download(cfg, ds, stride, chunk_days):
             urllib.request.urlretrieve(griddap_url(cfg, ds, stride, t0, t1), tmp)
             tmp.rename(f)
         files.append(f)
-    return xr.open_mfdataset(files, combine="by_coords")[ds["var"]].load()
+    return xr.open_mfdataset(files, combine="by_coords").drop_duplicates("time")[ds["var"]].load()
 
 
 def main():
