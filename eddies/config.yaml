@@ -116,7 +116,8 @@ rivers:                  # USGS daily discharge (parameter 00060, ft3/s -> m3/s)
   source: "https://api.waterdata.usgs.gov/ogcapi/v0/collections/daily/items"
   start: "2002-07-01"    # same start as the MODIS mission climatology
   gauges:
-    Mississippi:    "07374000"   # Baton Rouge, LA (not in the PI list)
+    Mississippi:    "07374000"   # Baton Rouge, LA; PI confirmed 2026-12-19. Below the Old River
+                                 # diversion, so it is the Mississippi share only (Atchafalaya excluded)
     Pearl:          "02489500"   # PI list
     Pascagoula:     "02479310"   # PI list
     Tombigbee:      "02469525"   # PI list
