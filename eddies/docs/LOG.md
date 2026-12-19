@@ -31,7 +31,9 @@ so it is the Mississippi share only, which is what we want. Its USGS daily recor
 2004-03-17, so 2002-07 to 2004-03 is blank. Filling from Tarbert Landing (07295100, also below
 Old River) was tried and is not possible by API: USGS serves no daily discharge there (USACE
 measures it) and the USACE CWMS data API has no Tarbert series. Vicksburg (07289000) is above
-the diversion and starts 2008. Left blank: PI agreed (2026-12-19) that Mississippi analyses start 2004-03. 2025–2026 (the REACH years) are measured PI-gauge
+the diversion and starts 2008. Left blank: PI agreed (2026-12-19) that Mississippi analyses start 2004-03.
+
+2025–2026 (the REACH years) are measured PI-gauge
 values throughout, apart from a few short gaps.
 
 Re-ran plume_drivers, plume_record, plume_tongue and plume_optics. Conclusions unchanged:
