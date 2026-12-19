@@ -24,7 +24,14 @@ same river (`config.yaml: rivers.fill_gauges`) with a log10-log10 fit over the o
 | Apalachicola | 02358000 Chattahoochee | 0.764 + 0.703 | 0.92 | 3883 |
 | Suwannee | 02323500 Wilcox | 0.239 + 0.911 | 0.95 | 2181 |
 
-`discharge_filled.csv` flags filled days. 2025–2026 (the REACH years) are measured PI-gauge
+`discharge_filled.csv` flags filled days.
+
+Mississippi: Baton Rouge confirmed by the PI (2026-12-19); it is below the Old River diversion,
+so it is the Mississippi share only, which is what we want. Its USGS daily record starts
+2004-03-17, so 2002-07 to 2004-03 is blank. Filling from Tarbert Landing (07295100, also below
+Old River) was tried and is not possible by API: USGS serves no daily discharge there (USACE
+measures it) and the USACE CWMS data API has no Tarbert series. Vicksburg (07289000) is above
+the diversion and starts 2008. Left blank; a manual USACE RiverGages download could fill it. 2025–2026 (the REACH years) are measured PI-gauge
 values throughout, apart from a few short gaps.
 
 Re-ran plume_drivers, plume_record, plume_tongue and plume_optics. Conclusions unchanged:
