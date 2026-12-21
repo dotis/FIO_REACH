@@ -27,8 +27,8 @@ the `sampled` column is blank for the PI.
   cruise (REACH4 worst). A low-coverage "ambient" cell can hide a plume that clouds covered.
 
 What it shows:
-- **REACH2–5 were the eddy cruises**: anticyclones at S10–S13 and C25; on REACH4 a cyclone covering
-  S11, S14, S16, S17, C24 and C26 (CL511).
+- **REACH2–5 were the eddy cruises**: anticyclones at S10–S13 and C25; on REACH4 cyclone CL511 covered
+  S14, S16, S17, C24 and C26 for 4 of 7 days, and a second cyclone (CL545) sat on S11.
 - **REACH4 sampled the Gilbes tongue** at S02 and S08 (fluorescence-supported phytoplankton at S08).
 - **REACH6 and REACH7 were plume cruises on the slope**: on REACH6 the Mississippi-water plume covered
   S12–S14 and S17–S21 and C26 (turbid at S18 and S20, CDOM-like at S19 and S21); on REACH7 it covered
