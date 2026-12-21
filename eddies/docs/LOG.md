@@ -40,7 +40,7 @@ Cruise context (median over the stations of each group, percentile of the cruise
   bloom of Mississippi water (8-day values above 1 mg m⁻³ at the deep stations, well over their 90th
   percentile). Shelf stations were near normal.
 - **SST was warm on most cruises**: REACH4 (Mar 2026) was 1.0–1.3 °C above the seasonal median
-  (percentiles 72–93); REACH7 0.5–0.9 °C above. Only REACH2 was near or below normal.
+  (percentiles 72–93 at all but S01 and S11); REACH7 0.5–0.9 °C above. Only REACH2 was near or below normal.
 
 Trends per decade (median over the stations; significant at p < 0.05 / number of stations):
 
