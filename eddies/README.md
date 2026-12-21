@@ -51,6 +51,8 @@ them, open questions and next steps.
 | `scripts/chl_optics_record.py` | Half-resolution 8-day chl, nFLH and Rrs_667 record 2002–2026 (about 75 min; resumable by year) |
 | `scripts/plume_optics.py` | Fluorescence and red-reflectance test of plume chl highs by region and season |
 | `scripts/station_regimes.py` | Station-by-cruise regime table (eddy, Loop Current water, plume/tongue, optics class, SST): `data/products/station_regimes.csv`, `docs/station_regimes.md` |
+| `scripts/get_site_series.py` | 8-day and daily MODIS chl and daily night SST4 at every REACH site, 2002+ (SST: ERDDAP box at 1/48°, about 1.5 h, resumable) |
+| `scripts/site_timeseries.py` | chl and SST time series at the stations vs climatology, cruise percentiles, trends 2003–2025/2003–2021, figures in `figures/site_timeseries/` |
 | `environment-pet.yml` | How to build the separate `pet` conda environment for py-eddy-tracker |
 | `scripts/coverage_check.py` | Daily, monthly and 7/8-day valid-pixel coverage of an ERDDAP dataset over the box |
 | `scripts/get_altimetry.py` | Download DUACS L4 from Copernicus Marine (MY + NRT), merged into one daily file |
@@ -89,6 +91,7 @@ python scripts/chl_8day_record.py; python scripts/get_wind_record.py; python scr
 python scripts/plume_tongue.py
 python scripts/chl_optics_record.py; python scripts/plume_optics.py
 python scripts/station_regimes.py
+python scripts/get_site_series.py; python scripts/site_timeseries.py
 ```
 
 ## Switching to the new ERDDAP

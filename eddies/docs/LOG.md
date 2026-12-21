@@ -4,6 +4,59 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-21 (later): chl and SST time series at the REACH stations, 2002-2026
+
+Scripts: `get_site_series.py` (data), `site_timeseries.py` (analysis, figures in `figures/site_timeseries/`).
+- chl: 8-day 1 km composites (straylight 0+1), 3 × 3-pixel median at each station; daily chl 2025+
+  from the local daily files.
+- SST: MODIS-Aqua night SST4, 2002-07 to 2026-12. Per-site ERDDAP requests over years time out
+  (504), so a box around all sites was downloaded at 1/48° in 3-month chunks (about 1 min each,
+  about 1.5 h in all). Station value = 3 × 3 median at 1/48° (about 7 × 7 km).
+- Moorings sit on stations (C23 = S09, C24 = S16, C25 = S10, C26 = S17), so only the 23 stations are
+  used, grouped by depth: shelf < 100 m, shelf break 100–300 m, upper slope 300–600 m, deep > 1000 m.
+- Climatology per station and 8-day period from 2003–2024 (periods either side pooled). Cruise
+  context = percentile of the cruise-period mean among the same-season 8-day values.
+- Trends: Theil-Sen slope and Mann-Kendall p on annual means of monthly anomalies (years with
+  ≥ 8 months). Run for 2003–2025 and for 2003–2021, which ends before Aqua's orbit drift (later
+  crossing time since 2022).
+
+Cruise context (median over the stations of each group, percentile of the cruise mean):
+
+| | REACH2 | REACH3 | REACH4 | REACH5 | REACH6 | REACH7 |
+|---|---|---|---|---|---|---|
+| chl shelf | 25 | 10 | 57 | 4 | 56 | 51 |
+| chl shelf break | 5 | 24 | 17 | 5 | 34 | 65 |
+| chl upper slope | 7 | 25 | 14 | 10 | 62 | 81 |
+| chl deep | 27 | 44 | 27 | 8 | 80 | 86 |
+| SST shelf | 47 | 71 | 83 | 65 | 69 | 84 |
+| SST shelf break | 44 | 65 | 85 | 70 | 58 | 75 |
+| SST upper slope | 38 | 49 | 82 | 58 | 68 | 79 |
+| SST deep | 30 | 51 | 74 | 61 | 80 | 89 |
+
+- **chl was low on REACH2–5.** It was below the seasonal median at most stations, and REACH5
+  (late April 2026) was in the lowest 10% at almost every station: the start of an unusually low
+  Apr–Jun 2026 at the shelf-break, slope and deep stations. Exceptions: S01 on REACH5, S10 on REACH3.
+- **chl was high on REACH6–7 at the slope and deep stations** (percentile 60–90), after a July 2026
+  bloom of Mississippi water (8-day values above 1 mg m⁻³ at the deep stations, well over their 90th
+  percentile). Shelf stations were near normal.
+- **SST was warm on most cruises**: REACH4 (Mar 2026) was 1.0–1.3 °C above the seasonal median
+  (percentiles 72–93); REACH7 0.5–0.9 °C above. Only REACH2 was near or below normal.
+
+Trends per decade (median over the stations; significant at p < 0.05 / number of stations):
+
+| | SST 2003–2025 | SST 2003–2021 | chl 2003–2025 | chl 2003–2021 |
+|---|---|---|---|---|
+| shelf | +0.43 °C (7/7) | +0.41 °C (5/7) | −3.6% (0/7) | −1.4% (0/7) |
+| shelf break | +0.41 °C (6/6) | +0.40 °C (4/6) | −3.4% (0/6) | −5.6% (0/6) |
+| upper slope | +0.38 °C (6/6) | +0.30 °C (3/6) | −3.3% (0/6) | −3.8% (0/6) |
+| deep | +0.31 °C (4/4) | +0.21 °C (0/4) | −2.7% (0/4) | +4.1% (0/4) |
+
+- **SST warmed about 0.3–0.4 °C per decade** at every station. Shelf and shelf-break slopes are the
+  same with or without the post-2021 years, so the warming is not an orbit-drift artifact.
+- **No significant chl trend at any station**: year-to-year swings (low 2007 and 2012, high
+  2009–2010 and 2019) dominate.
+- Caveat: one sensor (MODIS-Aqua). A multi-sensor check (VIIRS 2012+) of the SST trend is a later task.
+
 ## 2026-12-21: station-by-cruise regime table (`scripts/station_regimes.py`)
 
 One row per site (23 stations, 4 moorings) per cruise (REACH2–7): 162 rows in

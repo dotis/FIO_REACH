@@ -316,3 +316,11 @@ See `docs/LOG.md` (2026-12-19 later), `figures/chl_plume/tongue/` and `figures/c
   until REACH pigments say otherwise. Autumn high-nFLH water on the WFS points at *K. brevis*.
 - Next: REACH HPLC/chl and CDOM samples against the satellite classes; FWC *K. brevis* counts
   against the autumn high-R areas; confirm gauges with the PI and re-run the driver scripts.
+
+## Update 2026-12-21: station time series
+See `docs/LOG.md` (2026-12-21 later) and `figures/site_timeseries/`.
+- For paper A: REACH2–5 sampled low-chl conditions (REACH5 in the lowest 10% of its season);
+  REACH6–7 sampled the slope after the July 2026 Mississippi-water bloom (chl percentile 60–90).
+  Most cruises were warm (REACH4 +1.0–1.3 °C).
+- Long-term: SST +0.3–0.4 °C per decade at all stations (robust to Aqua's orbit drift); no
+  significant chl trend.
