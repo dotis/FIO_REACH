@@ -4,6 +4,37 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-21: station-by-cruise regime table (`scripts/station_regimes.py`)
+
+One row per site (23 stations, 4 moorings) per cruise (REACH2–7): 162 rows in
+`data/products/station_regimes.csv`, the label matrix and rules in `docs/station_regimes.md`, and
+`figures/station_regimes.png`. Rules and thresholds are in `config.yaml: regimes`. Everything is
+evaluated over the cruise window, because the station sampling dates are not in the repo yet;
+the `sampled` column is blank for the PI.
+
+- **Eddy**: share of cruise days inside a robust DUACS eddy (effective contour), track IDs, and the
+  closest approach to an eddy edge; "eddy edge" is within 25 km.
+- **Loop Current water**: ADT relative to the deep-Gulf median of the same day, threshold +0.20 m.
+  **No site had LC water on any cruise**: site values are −0.20 to +0.07 m, while the LC itself
+  stood 0.4–0.8 m above the Gulf interior during the cruises.
+- **Plume**: from the 1 km cruise composite (3 × 3 median); "tongue" if inside the Gilbes tongue found
+  on the composite (REACH4: 211 km); `plume_days_before` from the 8-day record.
+- **Optics class** (plume sites only): phytoplankton (R ≥ 0.5), sediment/turbid (Rrs_667 ≥ 1.2×) or
+  CDOM/other. R is only defined where the expected nFLH rise exceeds its ~0.02 noise. That fails for
+  most offshore plumes (chl 0.2–0.6 mg m⁻³), so they stay unclassed.
+- **SST**: cruise-mean MODIS night SST4.
+- `low_coverage`: fewer than 2 clear MODIS days in the cruise window. That is 11–52% of sites per
+  cruise (REACH4 worst). A low-coverage "ambient" cell can hide a plume that clouds covered.
+
+What it shows:
+- **REACH2–5 were the eddy cruises**: anticyclones at S10–S13 and C25; on REACH4 a cyclone covering
+  S11, S14, S16, S17, C24 and C26 (CL511).
+- **REACH4 sampled the Gilbes tongue** at S02 and S08 (fluorescence-supported phytoplankton at S08).
+- **REACH6 and REACH7 were plume cruises on the slope**: on REACH6 the Mississippi-water plume covered
+  S12–S14 and S17–S21 and C26 (turbid at S18 and S20, CDOM-like at S19 and S21); on REACH7 it covered
+  S04–S06, S13, S14, S18 and S19.
+- The inner and mid-shelf stations (S03, S07, S15, S16, S22, S23, C23) were mostly ambient shelf.
+
 ## 2026-12-19 (night): PI's REACH gauges adopted, gaps filled
 
 The PI provided the gauges used for REACH (dashboard download commands). They replace mine

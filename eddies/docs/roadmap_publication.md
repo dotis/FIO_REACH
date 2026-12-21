@@ -183,6 +183,11 @@ For every station on every cruise, one row with:
 This table is what the biological analyses of paper C group by, and what paper A
 describes.
 
+**Status (2026-12-21):** built over the cruise windows (`scripts/station_regimes.py`,
+`docs/station_regimes.md`). Still to add: the actual sampling date of each station, which
+narrows the window to the day of the visit; CTD salinity and mixed-layer depth; and PACE
+community indices.
+
 ---
 
 ## 5. Long-term context

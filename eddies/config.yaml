@@ -168,5 +168,13 @@ dineof:
   min_daily_coverage: 0.05   # drop days with less than 5% valid ocean pixels before DINEOF
   log_transform: [chl]       # fill log10(chl), not raw chl
 
+regimes:                 # station-by-cruise regime table (scripts/station_regimes.py)
+  edge_km: 25            # "eddy edge": within this distance of an eddy edge during the cruise
+  lc_adt_rel_m: 0.20     # Loop Current water: ADT this far above the deep-Gulf median (approximate)
+  r_phyto: 0.5           # plume optics class: fluorescence support R at or above this = phytoplankton
+  rrs667_sediment: 1.2   # otherwise sediment/turbid if Rrs_667 / mission mean at or above this, else CDOM/other
+  r_min_rise: 0.1        # compute R only where the 8-day chl anomaly (1/48 deg) is at least this (log10)
+  min_valid_days: 2      # flag sites with fewer clear MODIS days than this in the cruise window
+
 composites:
   window_days: 8             # see docs/LOG.md 2026-12-14 for the 8-day decision

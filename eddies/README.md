@@ -50,6 +50,7 @@ them, open questions and next steps.
 | `scripts/plume_tongue.py` | Shape-based mask for the Gilbes spring tongue (mid-shelf, long, narrow, detached) and shelf-wide events, 2002–2026; drivers, REACH periods |
 | `scripts/chl_optics_record.py` | Half-resolution 8-day chl, nFLH and Rrs_667 record 2002–2026 (about 75 min; resumable by year) |
 | `scripts/plume_optics.py` | Fluorescence and red-reflectance test of plume chl highs by region and season |
+| `scripts/station_regimes.py` | Station-by-cruise regime table (eddy, Loop Current water, plume/tongue, optics class, SST): `data/products/station_regimes.csv`, `docs/station_regimes.md` |
 | `environment-pet.yml` | How to build the separate `pet` conda environment for py-eddy-tracker |
 | `scripts/coverage_check.py` | Daily, monthly and 7/8-day valid-pixel coverage of an ERDDAP dataset over the box |
 | `scripts/get_altimetry.py` | Download DUACS L4 from Copernicus Marine (MY + NRT), merged into one daily file |
@@ -87,6 +88,7 @@ python scripts/chl_cruise.py
 python scripts/chl_8day_record.py; python scripts/get_wind_record.py; python scripts/plume_record.py
 python scripts/plume_tongue.py
 python scripts/chl_optics_record.py; python scripts/plume_optics.py
+python scripts/station_regimes.py
 ```
 
 ## Switching to the new ERDDAP
