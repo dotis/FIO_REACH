@@ -38,7 +38,8 @@ them, open questions and next steps.
 | `scripts/shelf_check.py` | **[pet env]** Test PET eddies over the shelf against SWOT, SST, chl and DUACS error |
 | `scripts/cruise_eddy_maps.py` | **[pet env]** PET eddy map for each REACH cruise, zoomed on the sites |
 | `scripts/chl_mission_clim.py` | Per-pixel MODIS-Aqua mission mean of log10 chl from every daily image, kept separately per straylight level (about 2.5 h; resumable) |
-| `scripts/chl_plume_8day.py` | 8-day composites and anomalies from the mission mean for 2025+ ("plume" images), cruise overview, site timeline |
+| `scripts/export_eddy_contours.py` | **[pet env]** Daily PET effective contours to a plain CSV (`contours_daily.csv`) for drawing eddies in the main env |
+| `scripts/chl_plume_8day.py` | 8-day composites and anomalies from the mission mean for 2025+; four-panel image per period (chl, linear chl anomaly, SST with eddies, ADT and PET eddies), cruise overview, site timeline |
 | `scripts/straylight_test.py` | Straylight-mask test: occurrence, coverage, paired bias, climatology shift, cruise maps per screening |
 | `scripts/get_rivers.py` | USGS daily discharge (new Water Data API) for the nine dashboard rivers, 2002+, on the PI's REACH gauges; gaps filled from long-record gauges (`rivers.fill_gauges`) |
 | `scripts/get_wind.py` | Copernicus Marine L4 hourly wind for the box, 2025+, and daily means |
@@ -81,6 +82,7 @@ conda run -n pet python scripts/track_eddies.py    # about 30 s
 conda run -n pet python scripts/eddy_sites.py      # about 20 s
 conda run -n pet python scripts/shelf_check.py     # about 1 min (needs the box SST/chl downloads)
 conda run -n pet python scripts/cruise_eddy_maps.py
+conda run -n pet python scripts/export_eddy_contours.py   # for the 8-day eddy panels
 python scripts/chl_mission_clim.py     # about 2.5 h; keeps 2025+ daily files
 python scripts/straylight_test.py      # after the climatology
 python scripts/chl_plume_8day.py       # uses plume.straylight_keep in config.yaml

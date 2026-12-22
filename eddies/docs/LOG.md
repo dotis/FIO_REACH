@@ -4,6 +4,25 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-22: 8-day panels get SST and eddies; chl anomaly maps on a linear scale
+
+PI request. `chl_plume_8day.py` now draws four panels per 8-day period (`figures/chl_plume/8day/`, 88
+periods 2025-01-01 to 2026-11-25):
+- (a) 8-day chl (unchanged).
+- (b) chl anomaly on a **linear scale**: chl − mission mean in mg m⁻³ (both geometric means),
+  colour range ±0.5 mg m⁻³. Offshore anomalies are mostly within ±0.1; on the inner shelf they
+  reach +2 to +9 and saturate. The plume mask, the netCDF and all analyses stay in log10.
+  `site_chl_anom_8day.csv` gains `anom_mg_m3`; `cruises.png` and `site_timeline.png` are linear too.
+- (c) 8-day mean night SST (moda_sst4, qual ≤ 1, 1/48°, fetched per period and cached in
+  data/raw/box/), colour range from the 2–98 percentiles of the period, with robust eddy contours.
+- (d) DUACS ADT (5 cm) and geostrophic currents (8-day mean), the Loop Current water edge
+  (ADT 0.20 m above the deep-Gulf median, as in the regime table), and PET eddies on the middle
+  day of the period, drawn as on the cruise eddy maps (robust solid, unconfirmed dashed, weak dotted).
+- Eddy contours come from `export_eddy_contours.py` (pet env; 8,042 contours on 716 days in the
+  region), so the figure script runs in the main env.
+
+---
+
 ## 2026-12-21 (later): chl and SST time series at the REACH stations, 2002-2026
 
 Scripts: `get_site_series.py` (data), `site_timeseries.py` (analysis, figures in `figures/site_timeseries/`).
