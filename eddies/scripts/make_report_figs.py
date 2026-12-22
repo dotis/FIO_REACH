@@ -117,6 +117,8 @@ def study_area(cfg, topo, st, mo):
         t = ax.clabel(cs, fmt=lambda v: f"{-v:.0f} m", fontsize=11, inline=True, inline_spacing=4, manual=[pos])
         for x in t:
             x.set_fontweight("bold")
+            if lev == -2000:          # sits on dark blue
+                x.set_color("w")
     labelled = {}
     for name, lines in rivers():
         main = name in REACH_RIVERS
