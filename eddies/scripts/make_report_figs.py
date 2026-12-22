@@ -73,37 +73,84 @@ def draw_eddies(ax, g, topo, cfg, labels=True):
 
 
 # ---------------------------------------------------------------- study area
+NE = RAW / "naturalearth"     # Natural Earth 10 m river centerlines (public domain), GeoJSON
+# REACH rivers: Natural Earth name -> label, and the latitude where the label goes
+REACH_RIVERS = {"Mississippi": ("Mississippi", 30.45), "Pearl": ("Pearl", 30.75), "Pascagoula": ("Pascagoula", 30.55),
+                "Tombigbee": ("Tombigbee", 30.9), "Alabama": ("Alabama", 30.7), "Escambia": ("Escambia", 30.8),
+                "Choctawhatchee": ("Choctawhatchee", 30.75), "Chattahoochee": ("Apalachicola", 30.2),
+                "Suwannee": ("Suwannee", 30.2)}
+
+
+def rivers():
+    """Yield (name, [N x 2 arrays]) for every river line in the Natural Earth files."""
+    import json
+    for f in ("ne_10m_rivers_lake_centerlines", "ne_10m_rivers_north_america"):
+        p = NE / f"{f}.geojson"
+        if not p.exists():
+            import urllib.request
+            NE.mkdir(parents=True, exist_ok=True)
+            urllib.request.urlretrieve("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/"
+                                       f"geojson/{f}.geojson", p)
+        for ft in json.loads(p.read_text())["features"]:
+            g = ft["geometry"]
+            if not g:
+                continue
+            cs = g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
+            yield ft["properties"].get("name"), [np.asarray(c) for c in cs]
+
+
 def study_area(cfg, topo, st, mo):
     r = cfg["region"]
-    ext = (r["lon_min"], r["lon_max"], r["lat_min"], r["lat_max"])
-    fig, ax = plt.subplots(figsize=(11, 8), constrained_layout=True)
+    ext = (-91.6, -81.0, 26.0, 31.0)
+    fig, ax = plt.subplots(figsize=(13, 7.6), constrained_layout=True)
     z = topo.altitude.where(topo.altitude < 0)
     m = ax.pcolormesh(topo.longitude, topo.latitude, -z, cmap=cmap("Blues"), vmin=0, vmax=3200, shading="auto")
     fig.colorbar(m, ax=ax, shrink=0.75, label="water depth (m)")
-    basemap(ax, topo, ext, st, mo, labels=True, fs=11)
-    # plume regions
-    wl = cfg["plume"].get("wfs_west_lon", -85.4)
+    basemap(ax, topo, ext, st, mo, labels=True, iso=False, fs=10)
+    # isobaths, each labelled once where the contours are well apart (West Florida slope, ~27.2 N)
+    for lev, ls, pos in [(-50, ":", (-83.05, 27.0)), (-100, ":", (-83.6, 26.9)), (-200, "--", (-84.25, 27.15)),
+                         (-1000, "-", (-84.75, 26.75)), (-2000, "-", (-85.4, 27.05))]:
+        cs = ax.contour(topo.longitude, topo.latitude, topo.altitude, levels=[lev], colors="0.2", linewidths=0.8,
+                        linestyles=ls, zorder=4)
+        t = ax.clabel(cs, fmt=lambda v: f"{-v:.0f} m", fontsize=11, inline=True, inline_spacing=4, manual=[pos])
+        for x in t:
+            x.set_fontweight("bold")
+    labelled = {}
+    for name, lines in rivers():
+        main = name in REACH_RIVERS
+        for c in lines:
+            if not ((c[:, 0] > ext[0] - 1) & (c[:, 0] < ext[1] + 1) & (c[:, 1] > ext[2]) & (c[:, 1] < ext[3] + 1)).any():
+                continue
+            ax.plot(c[:, 0], c[:, 1], color="#1f6fb2", lw=1.8 if main else 0.6, alpha=1 if main else 0.6,
+                    zorder=4.5, solid_capstyle="round")
+            if main:
+                lab, ly = REACH_RIVERS[name]
+                ok = (c[:, 0] > ext[0]) & (c[:, 0] < ext[1]) & (c[:, 1] < ext[3])
+                if ok.any():
+                    k = np.where(ok)[0][np.argmin(np.abs(c[ok, 1] - ly))]
+                    if name not in labelled or abs(c[k, 1] - ly) < abs(labelled[name][1] - ly):
+                        labelled[name] = (c[k, 0], c[k, 1], lab)
+    for name, (x, y, lab) in labelled.items():
+        ax.annotate(lab, (x, y), xytext=(5, 0), textcoords="offset points", fontsize=11, color="#0b3954",
+                    fontweight="bold", va="center", zorder=9,
+                    bbox=dict(fc="w", ec="none", alpha=0.75, pad=1))
+    ax.plot([r["lon_min"], r["lon_max"], r["lon_max"], r["lon_min"], r["lon_min"]],
+            [r["lat_min"], r["lat_min"], r["lat_max"], r["lat_max"], r["lat_min"]],
+            color="k", lw=1.6, ls=(0, (6, 3)), zorder=8)
+    wl = cfg["plume"]["wfs_west_lon"]
     ax.plot([wl, wl], [29.4, 30.3], color="#c8371e", lw=2, ls="-.", zorder=8)
-    ax.text(-83.85, 29.45, "West Florida\nShelf (WFS)", fontsize=14, color="#7b241c", ha="center", zorder=9,
-            fontweight="bold")
-    ax.text(-87.9, 30.05, "NW shelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")
-    ax.text(-87.6, 26.6, "offshore (> 200 m)", fontsize=14, color="w", ha="center", zorder=9)
-    ax.text(-87.2, 29.6, "DeSoto\nCanyon", fontsize=11, color="#1b2631", ha="center", zorder=9, style="italic")
-    rivers = [("Mississippi →", -88.95, 29.25, "left"), ("Mobile Bay", -88.05, 30.55, "center"),
-              ("Apalachicola", -85.0, 29.62, "center"), ("Suwannee", -83.15, 29.2, "left"),
-              ("Choctawhatchee", -86.15, 30.52, "center")]
-    for name, x, y, ha in rivers:
-        ax.text(x, y, name, fontsize=11, color="#1d4f2b", ha=ha, zorder=9,
-                bbox=dict(fc="w", ec="none", alpha=0.6, pad=1))
+    ax.text(-83.85, 28.9, "West Florida\nShelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")
+    ax.text(-88.4, 29.95, "NW shelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")
+    ax.text(-87.25, 29.62, "DeSoto\nCanyon", fontsize=11, color="#1b2631", ha="center", zorder=9, style="italic")
+    ax.text(-86.9, 26.55, "Gulf of Mexico", fontsize=14, color="w", ha="center", zorder=9, style="italic")
     h = [Line2D([], [], marker="o", ls="", ms=7, mfc="#1a9641", mec="k", mew=0.5, label="REACH station"),
          *plot_moorings(ax, pd.DataFrame(columns=["Longitude", "Latitude", "mooring_type"])),
-         Line2D([], [], color="0.3", lw=0.6, ls=":", label="50 m"),
-         Line2D([], [], color="0.3", lw=0.6, ls="--", label="200 m"),
-         Line2D([], [], color="0.3", lw=0.6, label="1000 m"),
+         Line2D([], [], color="#1f6fb2", lw=1.8, label="river with a REACH gauge"),
+         Line2D([], [], color="k", lw=1.6, ls=(0, (6, 3)), label="analysis box (26–31°N, 89–81.5°W)"),
          Line2D([], [], color="#c8371e", lw=2, ls="-.", label="WFS / NW shelf divide (85.4°W)")]
-    ax.legend(handles=h, loc="lower right", fontsize=11, framealpha=0.92).set_zorder(20)
-    ax.set_title("Study area: NE Gulf of Mexico, 26–31°N, 89–81.5°W")
-    fig.savefig(OUT / "study_area.png", dpi=130)
+    ax.legend(handles=h, loc="lower left", fontsize=11, framealpha=0.92).set_zorder(20)
+    ax.set_title("Study area, NE Gulf of Mexico: REACH stations, moorings, rivers and isobaths")
+    fig.savefig(OUT / "study_area.png", dpi=125)
     plt.close(fig)
 
 

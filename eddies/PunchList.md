@@ -50,3 +50,7 @@ done and where. Details are in `docs/LOG.md` (2026-12-22 entries).
    - Figure 5 (plume seasonal cycle) now has a map panel of the three regions (WFS 10–200 m east of
      85.4°W, NW shelf 10–200 m west of it, offshore > 200 m), and each panel is marked with its region's
      colour. Same masks as `plume_drivers.regions`. Caption updated in the report.
+4. [x] Study area map (Fig. 1): show where the rivers lie over land, fix the stray "Mississippi", label the isobaths.
+   - Map widened west to 91.6°W to show the Mississippi delta, with the 26–31°N, 89–81.5°W analysis box outlined.
+   - River courses from Natural Earth 10 m (downloaded by `make_report_figs.py`); the nine REACH-gauge rivers bold and named.
+   - 50, 100, 200, 1000 and 2000 m isobaths labelled. Region polygons stay in Fig. 5 (PI).
