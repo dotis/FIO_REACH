@@ -38,6 +38,8 @@ them, open questions and next steps.
 | `scripts/shelf_check.py` | **[pet env]** Test PET eddies over the shelf against SWOT, SST, chl and DUACS error |
 | `scripts/cruise_eddy_maps.py` | **[pet env]** PET eddy map for each REACH cruise, zoomed on the sites |
 | `scripts/chl_mission_clim.py` | Per-pixel MODIS-Aqua mission mean of log10 chl from every daily image, kept separately per straylight level (about 2.5 h; resumable) |
+| `scripts/get_hurricanes.py` | Category 3+ hurricanes crossing the study box, 2002 on (NOAA HURDAT2 + NHC 2026 best tracks) → `data/products/hurricanes.csv` |
+| `scripts/make_report_figs.py` | Large-type figures for the project report (`docs/report/index.html`) → `figures/report/` |
 | `scripts/export_eddy_contours.py` | **[pet env]** Daily PET effective contours to a plain CSV (`contours_daily.csv`) for drawing eddies in the main env |
 | `scripts/chl_plume_8day.py` | 8-day composites and anomalies from the mission mean for 2025+; four-panel image per period (chl, linear chl anomaly, SST with eddies, ADT and PET eddies), cruise overview, site timeline |
 | `scripts/straylight_test.py` | Straylight-mask test: occurrence, coverage, paired bias, climatology shift, cruise maps per screening |

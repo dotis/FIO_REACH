@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIO-REACH satellite context report</title>
+<meta name="claude:search" content="A project report on satellite observations of the northeastern Gulf of Mexico around the REACH cruises of 2025–2026: chlorophyll plumes, the West Florida Shelf spring tongue, eddies and the Loop Current, and 2002–2026 trends in chlorophyll and sea surface temperature at the REACH stations. Long-form scientific report with captioned maps and time-series figures, like an agency progress report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a24);--ink:light-dark(#14212b,#e6edf2);--mute:light-dark(#4a5a66,#a9b7c1);
+--sea:#0b3954;--sea2:light-dark(#e8f0f5,#13293a);--green:light-dark(#1d7a46,#5fd08f);--rule:light-dark(#d6dee4,#2a3d4b);--card:light-dark(#f6f9fb,#112230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.text{max-width:72ch}
+header{background:var(--sea);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:.2em 0 .35em;font-weight:800;max-width:22ch}
+header p{color:#d7e6ef;max-width:70ch;margin:.4em 0}
+header .meta{font-size:15px;color:#a9c6d8}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--sea2);outline:2px solid transparent}
+@media(max-width:900px){nav{position:static}}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 .5em;font-weight:800}
+h3{font-size:21px;margin:1.6em 0 .4em;line-height:1.25}
+p,li{max-width:72ch}
+a{color:var(--green)}
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:18px 0 6px}
+.f{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.f b{display:block;font-size:18px;margin-bottom:4px}
+.f span{color:var(--mute);font-size:15.5px}
+.big{font-size:clamp(28px,3.5vw,40px);font-weight:800;color:var(--green);line-height:1}
+figure{margin:26px 0 34px}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:6px;background:#fff}
+figcaption{font-size:15.5px;color:var(--mute);margin-top:10px;max-width:none}
+figcaption b{color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;background:var(--sea2)}
+td:first-child{font-weight:700;white-space:nowrap}
+.lo{color:#2166ac}.hi{color:#b2182b}
+:root[data-theme=dark] .lo{color:#7fb4e6}:root[data-theme=dark] .hi{color:#f08080}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lo{color:#7fb4e6}:root:not([data-theme=light]) .hi{color:#f08080}}
+.alt{background:var(--sea2)}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.key div{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font-size:15.5px}
+.key h4{margin:0 0 6px;font-size:16.5px}
+.swatch{display:inline-block;width:48px;height:12px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{border-left:4px solid var(--green);padding:6px 0 6px 14px;margin:16px 0;color:var(--ink)}
+footer{background:var(--sea);color:#cfe0ea;font-size:15px}
+footer a{color:#9fe3bb}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="meta">FIO-REACH · satellite and altimetry analysis · progress report, 22 December 2026</p>
+<h1>What the satellites saw around the REACH cruises, 2025–2026</h1>
+<p>This report places the six REACH cruises (REACH2–REACH7, October 2025 to September 2026) in their physical and biological setting. It uses daily MODIS-Aqua chlorophyll and sea surface temperature (2002–2026), satellite altimetry for eddies and the Loop Current, river discharge, wind, and NOAA hurricane tracks. It covers the chlorophyll plumes, the West Florida Shelf spring "tongue", eddies, and how 2025–2026 compares with the 24-year record at each station.</p>
+</div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+<a href="#summary">Summary</a><a href="#area">Study area and methods</a><a href="#cruises">The cruises</a><a href="#plumes">Plumes and the tongue</a><a href="#drivers">Drivers</a><a href="#optics">What the highs are</a><a href="#eddies">Eddies</a><a href="#record">Stations since 2002</a><a href="#caveats">Caveats and next steps</a>
+</div></nav>
+
+<main>
+<section class="band" id="summary"><div class="wrap">
+<h2>Summary: low chlorophyll on the first four cruises, Mississippi water on the last two, and a steadily warming Gulf</h2>
+<div class="findings">
+<div class="f"><div class="big">REACH2–5</div><b>Below-normal chlorophyll</b><span>At most stations chl sat in the lowest third for the season. REACH5 (late April 2026) was in the lowest 10% almost everywhere. These were the "eddy cruises": anticyclones sat over the slope stations S11–S13.</span></div>
+<div class="f"><div class="big">REACH4</div><b>Sampled the spring tongue</b><span>A 260 km tongue of high chl ran down the mid-shelf from Cape San Blas during the cruise, crossing stations S02 and S08. Fluorescence confirms it was phytoplankton.</span></div>
+<div class="f"><div class="big">REACH6–7</div><b>High chl on the slope</b><span>A July 2026 bloom of Mississippi-influenced water spread over the slope. Deep stations were in the top 15–20% for the season during both cruises.</span></div>
+<div class="f"><div class="big">+0.3 to +0.4 °C</div><b>per decade of warming, every station</b><span>SST rose at all 23 stations from 2003 to 2025, and the trend is significant at all of them. Chlorophyll shows no significant trend anywhere. Year-to-year swings dominate.</span></div>
+<div class="f"><div class="big">No LC water</div><b>at any station on any cruise</b><span>The Loop Current and its eddy AL573 stayed west and south of the station grid, even when it reached furthest north in August–September 2026.</span></div>
+<div class="f"><div class="big">Isaias</div><b>Category 3, 9 Oct 2026</b><span>The only major hurricane in the area during REACH. It came three weeks after REACH7 and about 120 km from the station grid's centre. Eleven major hurricanes have crossed the area since 2004.</span></div>
+</div>
+
+<h3>The cruises at a glance</h3>
+<p>Percentile = where the cruise-mean value at a station falls among all 2003–2024 values for the same time of year (50 = typical). The numbers are medians over the stations in each depth group.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Cruise</th><th>Dates</th><th>Chl percentile<br>shelf / break / slope / deep</th><th>SST vs normal</th><th>Eddies at stations</th><th>Plume</th></tr></thead>
+<tbody>
+<tr><td>REACH2</td><td>27 Oct – 3 Nov 2025</td><td><span class="lo">25 / 5 / 7 / 27</span></td><td>near or slightly below (−0.4 to +0.1 °C)</td><td>Anticyclone AL279 over S11 and S12</td><td>none; the plume was small all autumn 2025</td></tr>
+<tr><td>REACH3</td><td>19 – 25 Nov 2025</td><td><span class="lo">10 / 24 / 25 / 44</span></td><td>near to warm (0 to +0.7 °C)</td><td>AL279, larger, over S12 (and S11, S19)</td><td>none</td></tr>
+<tr><td>REACH4</td><td>1 – 7 Mar 2026</td><td>57 / <span class="lo">17 / 14 / 27</span></td><td><span class="hi">warm (+1.0 to +1.3 °C)</span></td><td>Cyclone CL545 over S11; weak, unconfirmed shelf eddies</td><td><b>Gilbes tongue</b>, 260 km, at S02 and S08</td></tr>
+<tr><td>REACH5</td><td>22 Apr – 1 May 2026</td><td><span class="lo">4 / 5 / 10 / 8</span></td><td>warm (+0.4 to +0.9 °C)</td><td>Anticyclone AL538 over S11–S13</td><td>none; spring 2026 chl stayed low until June</td></tr>
+<tr><td>REACH6</td><td>10 – 14 Aug 2026</td><td>56 / 34 / <span class="hi">62 / 80</span></td><td>warm (+0.2 to +0.7 °C)</td><td>Loop Current eddy AL573 west of all stations</td><td><b>Mississippi water</b> over the slope: S12–S14, S17–S21</td></tr>
+<tr><td>REACH7</td><td>8 – 16 Sep 2026</td><td>51 / 65 / <span class="hi">81 / 86</span></td><td>warm (+0.5 to +0.9 °C)</td><td>AL573 to the SW; cyclones CL785 and CL788 on its flank</td><td>patchy plume over S04–S06, S13, S14, S18, S19</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band alt" id="area"><div class="wrap">
+<h2>Study area and methods</h2>
+<figure><img src="fig/study_area.png" alt="Map of the NE Gulf study area with REACH stations, moorings, isobaths and the WFS and NW shelf regions" loading="lazy">
+<figcaption><b>Figure 1. Study area.</b> The analysis box is 26–31°N, 89–81.5°W. Green dots: the 23 REACH stations. Stars: moorings, which sit at stations (C23 = S09, C24 = S16, C25 = S10, C26 = S17). Blue shading: water depth. Dotted, dashed and solid lines: the 50, 200 and 1000 m isobaths. The red dash-dot line at 85.4°W separates the West Florida Shelf (WFS) from the NW shelf for the plume statistics. River names mark approximate river mouths.</figcaption></figure>
+
+<div class="text">
+<h3>Data</h3>
+<ul>
+<li><b>Chlorophyll (chl):</b> MODIS-Aqua daily, 1 km, from the IMaRS ERDDAP (2002-07 to 2026-12). Pixels flagged as straylight-only (level 2) are excluded. Daily images are combined into the NASA standard 8-day periods as a geometric mean.</li>
+<li><b>Sea surface temperature (SST):</b> MODIS-Aqua night SST4 (best quality levels only), same source and record length.</li>
+<li><b>Sea level and currents:</b> Copernicus DUACS daily gridded altimetry (absolute dynamic topography and geostrophic currents), 2025–2026.</li>
+<li><b>Eddies:</b> detected and tracked in DUACS with py-eddy-tracker. "Robust" means amplitude ≥ 2 cm and radius ≥ 40 km. Detections centred on the shelf (< 200 m) are marked "not confirmed": a check against SWOT, SST and chl did not support them.</li>
+<li><b>Rivers:</b> USGS daily discharge at the REACH gauges (Mississippi at Baton Rouge from March 2004). <b>Wind:</b> Copernicus hourly L4 wind. <b>Hurricanes:</b> NOAA HURDAT2 (to 2025) and NHC working best tracks (2026).</li>
+</ul>
+</div>
+
+<h3>How to read the figures</h3>
+<div class="key">
+<div><h4>Chlorophyll anomaly maps (red–blue)</h4><span class="swatch" style="background:linear-gradient(90deg,#2166ac,#f7f7f7,#b2182b)"></span><br>Chl minus the 2002–2026 MODIS mean at each pixel, in mg m⁻³. <b>Red</b>: more chl than usual; <b>blue</b>: less; white: normal. The scale stops at ±0.5 mg m⁻³, so the inner shelf, where the mean is several mg m⁻³, often shows full red or blue. Offshore, a pale red of +0.1 is already a large relative change. <b>Grey</b>: no data (cloud).</div>
+<div><h4>"Plume"</h4>An 8-day period's chl at least <b>1.6×</b> the mission mean at that pixel. Black lines on the maps outline it. The plume share of a region is the fraction of its cloud-free area that is plume. The mission mean has no seasonal cycle, so the winter shelf maximum also counts as plume.</div>
+<div><h4>Sea-level maps (purple–brown)</h4><span class="swatch" style="background:linear-gradient(90deg,#542788,#f7f7f7,#b35806)"></span><br>Sea level relative to that day's deep-Gulf median, in cm. <b>Brown</b>: high (warm Loop Current water and anticyclones); <b>purple</b>: low (cyclones). The bold black line is +20 cm, used here as the edge of Loop Current water. Arrows: geostrophic currents.</div>
+<div><h4>Eddy outlines</h4><b style="color:#c0392b">Red</b>: anticyclone (clockwise, warm core, sea level high). <b style="color:#1f5fa8">Blue</b>: cyclone (anticlockwise, cold core, sea level low). Solid: robust and confirmed. Dashed: detected over the shelf but not confirmed. Labels are track numbers.</div>
+<div><h4>Percentile tables (cruise context)</h4>Each cell is a station on one cruise. It shows where that cruise's value falls among all 2003–2024 values for the same time of year. <b>50</b> is typical. Below 10 is unusually low, and above 90 unusually high. Green or red means higher than usual; purple or blue means lower.</div>
+<div><h4>Time series</h4>Pink shading or lines: REACH cruises. Dashed purple lines: Category 3+ hurricanes whose track crossed the study area, drawn at their closest approach to the stations.</div>
+</div>
+</div></section>
+
+<section class="band" id="cruises"><div class="wrap">
+<h2>The cruises: two eddy-dominated autumns and springs, two plume-dominated summers</h2>
+<div class="text">
+<p><b>REACH2 and REACH3 (autumn 2025).</b> Chl was below normal across the grid. 2025 had the smallest West Florida Shelf plume of the 24-year record (annual plume share 0.08, against a mean of 0.2), and its autumn plume was far below normal. The anticyclone AL279 formed near 26.7°N, 85.8°W in early September. It drifted northwest and grew to 19 cm amplitude and about 80 km radius, sitting over S11 and S12 on both cruises. It lasted 96 days (8 September to 12 December). A cyclone (CL317) lay to its southwest.</p>
+<p><b>REACH4 (March 2026).</b> SST was more than 1 °C above normal at most stations. On the mid-shelf, a band of high chl two to three times the mean ran south from Cape San Blas along 84–85°W. The tongue detector found it at 260 km on the 8-day period covering the cruise, and at 211 km on the cruise composite (Figure 7). Stations S02 and S08 were inside it. The daily images show it strongest on 26 February and 1 March, moving west by 3 March and fading by 6 March. Over the slope, cyclone CL545 sat on S11. Weaker shelf eddies were detected (CL511 over S14–S17, AL468 near S10), but the satellite checks did not support them.</p>
+<p><b>REACH5 (late April 2026).</b> Chl was in the lowest 10% for the season at nearly all stations, the start of an unusually low April–June. Apalachicola and Suwannee discharge in spring 2026 was the second lowest of the record, after 2012. Anticyclone AL538 (73 days, up to 14 cm) covered S11–S13.</p>
+<p><b>REACH6 and REACH7 (August–September 2026).</b> In July 2026, after a June pulse in the Pearl, Pascagoula and Mississippi, 80–87% of the clear NW shelf was plume (Figure 6). That water spread south over the slope. 8-day chl at the deep stations exceeded 1 mg m⁻³, well above their usual 90th percentile. During REACH6 the plume covered S12–S14 and S17–S21 and mooring C26. During REACH7 it was patchier, over S04–S06, S13, S14, S18 and S19. The Loop Current and its large eddy AL573 (38–53 cm, radius about 140 km) were at their furthest north, but stayed west of all stations.</p>
+</div>
+<figure><img src="fig/cruises_2025_2026a.png" alt="Three-row figure for REACH2, REACH3 and REACH4: chl anomaly, SST with eddies, and sea level with currents and eddies" loading="lazy">
+<figcaption><b>Figure 2a. REACH2–REACH4 in context.</b> One row per cruise. <b>Left:</b> chl anomaly over the cruise days, with black lines around the plume. <b>Middle:</b> cruise-median night SST, with that cruise's own colour range, and the eddies of the middle day overlaid. <b>Right:</b> sea level relative to the deep Gulf (brown high, purple low), geostrophic currents, eddies on the middle day of the cruise, and the Loop Current water edge (bold black). REACH4 shows the mid-shelf tongue (left).</figcaption></figure>
+<figure><img src="fig/cruises_2025_2026b.png" alt="Three-row figure for REACH5, REACH6 and REACH7: chl anomaly, SST with eddies, and sea level with currents and eddies" loading="lazy">
+<figcaption><b>Figure 2b. REACH5–REACH7 in context.</b> As Figure 2a. REACH5 is low chl nearly everywhere, with anticyclone AL538 over the slope stations. REACH6 shows Mississippi-influenced water (red) wrapping south over the slope between the shelf and the Loop Current eddy AL573. REACH7 shows AL573 in the southwest with cyclones CL785 and CL788 on its northeast flank, and patchy high chl over the slope.</figcaption></figure>
+<figure><img src="fig/cruise_context.png" alt="Heat maps of chl and SST percentiles at each station on each cruise" loading="lazy">
+<figcaption><b>Figure 3. Each station on each cruise, against its own 2003–2024 normal.</b> Numbers are percentiles: 50 is typical for the time of year, below 10 unusually low, above 90 unusually high. <b>Left, chl:</b> purple = lower than usual, green = higher. <b>Right, SST:</b> blue = cooler, red = warmer. Stations run shallow (top) to deep (bottom). The pattern reads left to right: purple through REACH5, then green at the slope and deep stations on REACH6 and REACH7. SST was above the median on almost every cruise except REACH2.</figcaption></figure>
+<figure><img src="fig/station_regimes.png" alt="Grid of station regimes for each cruise: anticyclone, cyclone, eddy edge, ambient shelf or slope, plume" loading="lazy">
+<figcaption><b>Figure 4. The regime at each site during each cruise.</b> Red: inside an anticyclone. Blue: inside a cyclone. Lilac: within 25 km of an eddy edge. Beige or grey: ambient shelf or slope water. Green hatching: in a chl plume, with the optical class in brackets where the fluorescence test can be applied. An asterisk means fewer than two clear MODIS days during the cruise, so a plume may have been hidden by cloud. The whole cruise window is used, because station sampling dates are not yet in the analysis. Some shelf eddies in this grid (for example C on REACH4 at S14–S17) are the unconfirmed detections described in the eddy section.</figcaption></figure>
+</div></section>
+
+<section class="band alt" id="plumes"><div class="wrap">
+<h2>Plumes: a winter West Florida Shelf plume, a summer Mississippi plume, and the spring tongue between them</h2>
+<div class="text">
+<p>The two shelves behave differently. The <b>West Florida Shelf</b> plume peaks from December to February, with a median plume share of 0.4–0.5. It is near zero from April to August and builds again from September. This is the well-known winter chlorophyll maximum of the shelf. The <b>NW shelf</b> (Mississippi–Alabama) peaks in July, the Mississippi high-flow season, at a median of about 0.45. <b>Offshore</b> waters peak in winter, with a second peak in July–September when Mississippi water is carried over the slope.</p>
+<p>2025 and 2026 bracket the range. In 2025 the WFS was far below normal from March onward. Its NW shelf plume in May–August was among the largest on record: 2025 was a wet year, with the Mississippi and Mobile rivers 1.5–3× normal in March–July. In 2026 the WFS plume was at or above normal in February–March (REACH4) and well above normal from September to November, despite the second-lowest spring discharge of the record from the eastern rivers.</p>
+</div>
+<figure><img src="fig/plume_seasonal_cycle.png" alt="Seasonal cycle of plume share in the WFS, NW shelf and offshore, with 2025 and 2026 overlaid" loading="lazy">
+<figcaption><b>Figure 5. Seasonal cycle of the plume, 2002–2024, with 2025 (blue) and 2026 (red).</b> Y-axis: share of the cloud-free area of each region where 8-day chl is at least 1.6× the mission mean. Grey bands: 10–90% and 25–75% ranges of 2002–2024; black: median. Gaps: periods too cloudy to measure (less than half the region clear).</figcaption></figure>
+<figure><img src="fig/plume_examples.png" alt="Three chl anomaly maps: winter WFS plume, summer NW shelf plume, late-summer slope plume" loading="lazy">
+<figcaption><b>Figure 6. Three kinds of plume, 2026.</b> 8-day chl anomaly (red more chl than usual, blue less), with black lines around the plume. <b>Left:</b> winter, the WFS mid-shelf plume and tongue during REACH4. The inner shelf is blue because its winter mean is high. <b>Middle:</b> July, the NW shelf covered by high chl from the Mississippi and Mobile rivers. <b>Right:</b> early August (REACH6), that water carried south over the slope past S12–S21.</figcaption></figure>
+
+<h3>The Gilbes spring tongue</h3>
+<div class="text">
+<p>Gilbes et al. (1996) described a tongue of high chlorophyll that runs south from Cape San Blas along about the 40 m isobath for more than 250 km in late winter and spring, lasting one to six weeks. We detect it automatically in every 8-day image since 2002. The rules: a plume patch on the mid-shelf (20–100 m) that starts north of 29°N, is at least 150 km long and elongated along the shelf, is narrower than the shelf, centred offshore of 30 m, and mostly detached from the coastal band. Patches that are long but fail the width or depth rules are counted separately, as shelf-wide events.</p>
+<p>The tongue is a <b>winter to early-spring</b> feature. Over 2002–2024 it appears in 16% of usable January periods, 20% of February, 13% of March and 6% of April, and never in May. That averages about 3.6 periods a year. 2025 had 3. 2026 had 8, the REACH4 tongue among them, a total exceeded only in 2008 and 2013 (9 each).</p>
+</div>
+<figure><img src="fig/tongue_examples.png" alt="Four maps of detected tongues, including REACH4" loading="lazy">
+<figcaption><b>Figure 7. Detected tongues: REACH4 and three of the longest on record.</b> Colours: 8-day chl anomaly (linear). <b>Bold black outline: the patch the detector identified as the tongue.</b> These are the black outlines in the working figures: the plume patch that passed the shape rules. Dashed grey: the mid-shelf band searched (20–100 m). In broad winter highs (2013, bottom right 2003) the detector picks the part that crosses the threshold, so some tongues are the edge of a shelf-wide event.</figcaption></figure>
+<figure><img src="fig/tongue_stats.png" alt="Bar charts of tongue occurrence by month and number of tongue periods per year" loading="lazy">
+<figcaption><b>Figure 8. When tongues occur.</b> <b>Left:</b> share of usable 8-day periods with a tongue, by month, 2002–2024. <b>Right:</b> 8-day periods with a tongue each year; dark bars are tongues of at least 250 km, the size Gilbes et al. described. Red: the REACH years.</figcaption></figure>
+</div></section>
+
+<section class="band" id="drivers"><div class="wrap">
+<h2>Drivers: the eastern rivers feed the inner shelf, and the tongue follows the wind, not the rivers</h2>
+<div class="text">
+<p>With the seasonal cycle removed, so that only departures from normal are compared, the WFS plume rises with Suwannee discharge in the same 8-day period (r = 0.35), with Apalachicola discharge about two weeks earlier (0.29), and with downcoast (SSE) wind (0.24). The NW shelf plume follows the Mississippi about a week later (0.34) and the Apalachicola and Mobile rivers 2–3 weeks later (about 0.33). These are modest correlations. Each driver explains only part of the change, and 8-day periods are not independent, so they describe a tendency rather than a tested effect.</p>
+<p>Between years the picture is sharper. The spring (February–May) plume on the <b>inner shelf (10–20 m)</b> tracks Suwannee discharge almost one-for-one (r = 0.92; Apalachicola 0.76). The <b>tongue</b>, by contrast, is unrelated to river discharge (r ≈ 0) and weakly related to downcoast wind (0.24). 2026 is the clearest example: the second-lowest spring river input of the record, yet 8 tongue periods, a total exceeded only in 2008 and 2013 (9 each). The tongue therefore looks like a wind- and circulation-driven feature, carrying water from the Cape San Blas area down the mid-shelf, rather than a direct river plume.</p>
+</div>
+<figure><img src="fig/drivers_spring.png" alt="Four scatter plots of spring plume and tongue metrics against discharge and wind, one point per year" loading="lazy">
+<figcaption><b>Figure 9. Spring (Feb–May) plume and tongue against rivers and wind, one point per year, 2003–2026.</b> Labels are years (red: 2025 and 2026). From left: WFS plume share vs Suwannee discharge; inner-shelf plume share vs Suwannee; share of periods with a tongue vs Apalachicola discharge; tongue vs along-shelf wind (positive = toward the SSE, down the coast).</figcaption></figure>
+<figure><img src="fig/drivers_lagcorr.png" alt="Bar chart of correlations between plume share and each driver for three regions" loading="lazy">
+<figcaption><b>Figure 10. Period-to-period links, 2002–2026, with the seasonal cycle removed.</b> Bars: Spearman correlation between each region's plume share and each driver, at the lag (driver leading, 0–48 days) where it is strongest. The lag is printed above each bar. Mississippi values start in March 2004.</figcaption></figure>
+</div></section>
+
+<section class="band alt" id="optics"><div class="wrap">
+<h2>What the highs are: phytoplankton on the mid-shelf, sediment and CDOM near the coast</h2>
+<div class="text">
+<p>MODIS chl comes from water colour, and dissolved organic matter (CDOM) or suspended sediment can raise it without any extra phytoplankton. Chlorophyll fluorescence (nFLH) responds only to living phytoplankton. For each plume pixel we compare the observed rise in fluorescence with the rise expected from deep-water phytoplankton of the same chl, giving the ratio R. Red reflectance (Rrs 667) flags sediment.</p>
+<ul>
+<li><b>Winter inner-shelf highs are mostly not phytoplankton:</b> R is 0.14 and red reflectance is up 40%. This is sediment stirred up by winter cold fronts.</li>
+<li><b>Winter mid-shelf highs and the tongue are real blooms:</b> R is 1.2–1.3, phytoplankton-like.</li>
+<li><b>Spring shelf highs have no fluorescence</b> (R below 0) and low red reflectance. This fits CDOM-rich river water. So the strong river link of the inner-shelf spring plume (Figure 9) is at least partly a CDOM signal, not biomass.</li>
+<li><b>Autumn mid-shelf fluorescence is about twice the expected value.</b> High fluorescence for the chl is the satellite signature used to detect <i>Karenia brevis</i> red tide. This is a hypothesis to test against FWC red-tide counts.</li>
+<li><b>Offshore in summer,</b> R is low and red reflectance is up 40%, consistent with Mississippi water reaching the slope (REACH6: turbid at S18 and S20, CDOM-like at S19 and S21).</li>
+</ul>
+</div>
+<figure><img src="fig/optics.png" alt="Bar charts of fluorescence ratio and red reflectance ratio by region and season" loading="lazy">
+<figcaption><b>Figure 11. Fluorescence and turbidity of the plume, by region and season (2002–2026).</b> <b>Left:</b> fluorescence ratio R (bars: median; lines: 25–75%). The green band marks phytoplankton-like values; near 0 or below means the chl rise has no fluorescence behind it (CDOM or sediment). <b>Right:</b> red reflectance relative to its mission mean. Above the dashed line (1.2×) suggests suspended sediment. "Tongue" uses mid-shelf pixels deeper than 30 m in periods with a detected tongue; its summer value rests on only 9 periods.</figcaption></figure>
+</div></section>
+
+<section class="band" id="eddies"><div class="wrap">
+<h2>Eddies: frequent over the slope, rare and unconfirmed over the shelf, and no Loop Current water at the stations</h2>
+<div class="text">
+<p>From January 2025 to mid-December 2026, the stations deeper than 400 m sat inside a robust, confirmed eddy on 14–29% of days, with anticyclones more common than cyclones at most of them. The shelf-break and upper-slope stations (150–400 m) were inside one on 2–12% of days. Stations shallower than 100 m are not counted. Eddies are detected there, but they are 1–3 cm, the size of the altimetry mapping error, and SWOT, SST and chl did not show them, so they are treated as unconfirmed.</p>
+<p>The long-lived anticyclones AL279 (autumn 2025) and AL538 (spring 2026) were the main eddies the cruises sampled, both over S11–S13. The Loop Current itself, at 40–80 cm above the Gulf interior during the cruises, never reached a station. Station sea levels ranged from −20 to +7 cm relative to the deep Gulf, against the +20 cm threshold for Loop Current water. A full set of 88 four-panel images, one per 8-day period from January 2025 to November 2026 (chl, chl anomaly, SST with eddies, sea level with eddies), is available from the analysis team.</p>
+</div>
+<figure><img src="fig/eddy_occupancy.png" alt="Stacked bars of percent of days each station was inside an anticyclone or cyclone" loading="lazy">
+<figcaption><b>Figure 12. How often each station was inside an eddy, 1 January 2025 to 17 December 2026.</b> Red: anticyclone. Blue: cyclone. Only robust eddies (≥ 2 cm, ≥ 40 km radius) centred off the shelf and not flagged by the satellite checks are counted. Stations run shallow to deep: the shelf stations (left) show zero because shelf detections are excluded.</figcaption></figure>
+</div></section>
+
+<section class="band alt" id="record"><div class="wrap">
+<h2>The stations since 2002: warmer every decade, no trend in chlorophyll</h2>
+<div class="text">
+<p>We extracted 8-day chl (3 × 3 km around each station) and night SST (about 7 × 7 km) for every station from 2002 to 2026, grouped by depth: shelf (&lt; 100 m, 7 stations), shelf break (100–300 m, 6), upper slope (300–600 m, 6) and deep (&gt; 1000 m, 4). Anomalies are departures from each station's own seasonal normal. Trends are Theil–Sen slopes of annual mean anomalies, with Mann–Kendall significance.</p>
+<ul>
+<li><b>SST warmed at every station:</b> +0.43 °C per decade on the shelf, +0.41 at the shelf break, +0.38 on the upper slope and +0.31 at the deep stations. The trend is significant at all 23 stations. Over 2003–2021, before MODIS-Aqua's orbit began to drift, the shelf and shelf-break rates are almost the same (+0.41 and +0.40 °C per decade), so the drift does not cause the warming. The deeper groups warm more slowly over that shorter period (+0.30 and +0.21). Since 2015 nearly every year has been warmer than the 2003–2024 normal.</li>
+<li><b>Chl has no significant trend at any station</b> (−0.02 to +0.003 mg m⁻³ per decade, about −4% to +2% per decade). Year-to-year swings are much larger than any trend: low years were 2007 and 2012, and high years 2003, 2009–2010 and 2019.</li>
+<li><b>Hurricanes leave a short-lived mark on the shelf.</b> Monthly shelf chl was +0.84 mg m⁻³ above normal in the month after Michael (October 2018), and about +0.2 after Idalia (2023) and after Helene and Milton (2024). Each time it was back to normal within about a month. No storm left a lasting anomaly at these stations.</li>
+</ul>
+<p class="note">Why the curves changed from earlier drafts. The first version of the SST record used a 13-month running mean of raw SST. A window one month longer than the seasonal cycle lets part of the 10 °C seasonal swing leak through as wiggles. The figures now show anomalies (seasonal cycle removed) with a 12-month running mean, which isolates the change from year to year. Chl anomalies are now in linear units (mg m⁻³).</p>
+</div>
+<figure><img src="fig/record_sst.png" alt="SST anomaly time series by station group, 2002 to 2026, with trend lines, cruises and hurricanes" loading="lazy">
+<figcaption><b>Figure 13. SST anomaly at the REACH stations, 2002–2026.</b> Bars: monthly anomaly from the station's seasonal median (median over the stations in each group; red warmer, blue cooler). Dark line: 12-month running mean. Dashed black: 2003–2025 trend (Theil–Sen), with its value and the number of stations where it is significant. Pink: REACH cruises. Dashed purple: Category 3+ hurricanes in the study area, named at the top.</figcaption></figure>
+<figure><img src="fig/record_chl.png" alt="Chl anomaly time series by station group, 2002 to 2026, with trend lines, cruises and hurricanes" loading="lazy">
+<figcaption><b>Figure 14. Chl anomaly at the REACH stations, 2002–2026 (linear, mg m⁻³).</b> As Figure 13, with anomalies from each station's seasonal mean. The rise at the slope and deep stations at the right-hand end is the 2026 Mississippi-water event.</figcaption></figure>
+<figure><img src="fig/trends.png" alt="Trend per station for chl and SST with 95 percent intervals" loading="lazy">
+<figcaption><b>Figure 15. Trend at each station, 2003–2025.</b> Dots: Theil–Sen slope of annual mean anomalies, per decade. Bars: 95% interval. Filled dots are significant (Mann–Kendall p &lt; 0.05); open dots are not. Stations run shallow (top) to deep. Left: chl in mg m⁻³ per decade, all consistent with no change. Right: SST in °C per decade, all positive and significant.</figcaption></figure>
+<figure><img src="fig/recent_chl.png" alt="Chl at the station groups in 2025 and 2026 against the seasonal climatology" loading="lazy">
+<figcaption><b>Figure 16. Chl through the REACH period, 2025–2026, against the station climatology.</b> Grey band: 10–90% range of 2003–2024 values for the time of year. Grey line: median. Dots: daily values at each station. Dark line: 8-day median over the group's stations. Pink: cruises. Dashed purple: hurricane Isaias. Note the log scale for chl itself. The low spring of 2026 and the July–September slope bloom stand out.</figcaption></figure>
+</div></section>
+
+<section class="band" id="caveats"><div class="wrap">
+<h2>Caveats and next steps</h2>
+<div class="text">
+<ul>
+<li><b>One satellite.</b> All chl and SST are MODIS-Aqua, which is ageing and whose overpass time has drifted later since 2022. The SST trend holds before the drift. A cross-check against VIIRS (2012 onward) is planned.</li>
+<li><b>Satellite chl is not pigment.</b> Near the coast, CDOM and sediment inflate it (see the optics section). REACH HPLC pigments, CTD fluorescence and CDOM are the real test.</li>
+<li><b>Cruise windows, not station visits.</b> Each station is evaluated over the whole cruise. With the station sampling dates, the context can be narrowed to the day of each visit.</li>
+<li><b>Clouds.</b> On every cruise, 11–52% of stations had fewer than two clear days, so a plume may have been hidden.</li>
+<li><b>Altimetry over the shelf.</b> DUACS cannot resolve 1–3 cm features on the shelf, and shelf eddies remain unconfirmed. The mooring records would settle this.</li>
+<li><b>Correlations describe, they do not test.</b> 8-day periods are autocorrelated, so effective sample sizes are much smaller than the counts.</li>
+</ul>
+<h3>Next steps</h3>
+<ul>
+<li>Add station sampling dates, and compare with CTD, HPLC and CDOM measurements.</li>
+<li>Test the autumn high-fluorescence signal against FWC <i>K. brevis</i> counts.</li>
+<li>Check the hurricane Isaias response (October–November 2026 WFS plume) with daily images.</li>
+<li>Cross-check SST trends with VIIRS, and extend chl with VIIRS and PACE when available.</li>
+</ul>
+</div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+<p>Data: NASA MODIS-Aqua via the USF IMaRS ERDDAP; Copernicus Marine Service (DUACS altimetry, L4 wind); USGS Water Data; NOAA NHC HURDAT2 and ATCF best tracks. Eddy detection: py-eddy-tracker. Reference: Gilbes, F., C. Tomas, J. J. Walsh and F. E. Müller-Karger (1996), An episodic chlorophyll plume on the West Florida Shelf, <i>Continental Shelf Research</i> 16, 1201–1224.</p>
+<p>Analysis code and decision log: <a href="https://github.com/dotis/FIO_REACH">github.com/dotis/FIO_REACH</a> (eddies/, docs/LOG.md).</p>
+</div></footer>
+</body>
+</html>

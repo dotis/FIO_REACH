@@ -38,7 +38,7 @@ import pandas as pd
 import xarray as xr
 from scipy import ndimage
 
-from common import ROOT, RAW, load_cfg, load_sites
+from common import ROOT, RAW, LIN_MAX, anom_cbar, lin_anom, load_cfg, load_sites
 from plume_record import anomaly_files, deseason, drivers, lagcorr, LAGS
 from plume_drivers import GROUPS
 
@@ -102,6 +102,7 @@ def main():
     for f in anomaly_files():
         with xr.open_dataset(f) as ds:
             anom = ds.anom_log10.load()
+            lin = lin_anom(ds.log10_chl_8day, ds.log10_chl_8day - ds.anom_log10).values   # mg m-3, display
         if mid is None:
             mid, inner, z = bands(anom.latitude, anom.longitude, cfg)
             shallow = z > -t["depth_m"][0]                      # inshore of the band, incl. land
@@ -127,7 +128,7 @@ def main():
                     row.update(tongue_length_km=tg["length_km"], tongue_south_lat=tg["south_lat"],
                                tongue_area_km2=tg["area_km2"], tongue_elong=tg["elong"],
                                tongue_fill=tg["fill"], tongue_depth=tg["depth"], tongue_contact=tg["contact"], tongue_long=float(tg["length_km"] >= t["long_length_km"]))
-                    keep_maps[s] = (a, tg["mask"])
+                    keep_maps[s] = (lin[k], tg["mask"])
                 else:
                     row["tongue_long"] = 0.0
             if row["inner_clear"] < p["min_clear"]:
@@ -192,7 +193,7 @@ def main():
     panels = [(tl, "tongue length (km; 0 = none; blank = cloudy)", "YlOrBr", 0, 450),
               (df.mid_frac, "mid-shelf plume share", "magma_r", 0, 0.8),
               (df.inner_frac, "inner-shelf plume share", "magma_r", 0, 0.8),
-              (df.Qanom_Apalachicola, "Apalachicola discharge vs day-of-year mean (log10)", "BrBG", -0.6, 0.6),
+              (100 * (10 ** df.Qanom_Apalachicola - 1), "Apalachicola discharge vs day-of-year mean (%)", "BrBG", -100, 100),
               (df.wfs_along, "WFS along-shelf wind (m/s, + SSE)", "PuOr_r", -5, 5)]
     fig, axs = plt.subplots(1, len(panels), figsize=(22, 8), constrained_layout=True, sharey=True)
     for ax, (s, lab, cm, lo, hi) in zip(axs, panels):
@@ -214,27 +215,35 @@ def main():
     cmap = plt.get_cmap("RdBu_r").copy(); cmap.set_bad("0.9")
 
     def panel(ax, s, a, msk, title):
-        ax.pcolormesh(lon, lat, a, cmap=cmap, vmin=-1, vmax=1, shading="auto")
+        m = ax.pcolormesh(lon, lat, a, cmap=cmap, vmin=-LIN_MAX, vmax=LIN_MAX, shading="auto")
         ax.contour(lon, lat, mid.astype(int), [0.5], colors="0.3", linewidths=0.6, linestyles="--")
         if msk is not None:
             ax.contour(lon, lat, msk.astype(int), [0.5], colors="k", linewidths=1.4)
         basemap(ax, topo, r, st, mo, labels=False)
-        ax.set_title(title, fontsize=7.5)
+        ax.set_title(title, fontsize=9)
+        return m
+
+    from matplotlib.lines import Line2D
+    leg = [Line2D([], [], color="k", lw=1.4, label="detected tongue (plume patch ≥ 1.6× mean passing the shape rules)"),
+           Line2D([], [], color="0.3", lw=0.6, ls="--", label="mid-shelf band searched (20–100 m)")]
 
     top = df[df.tongue == 1].sort_values("tongue_length_km", ascending=False)
     picks = list(top.index[:12])
     fig, axs = plt.subplots(3, 4, figsize=(17, 11), constrained_layout=True)
     for ax, s in zip(axs.ravel(), picks):
         a, msk = keep_maps[s]
-        panel(ax, s, a, msk, f"{s:%Y-%m-%d}: {top.tongue_length_km[s]:.0f} km to {top.tongue_south_lat[s]:.2f}N, "
-                             f"fill {top.tongue_fill[s]:.0%}, {top.tongue_depth[s]:.0f} m, coast {top.tongue_contact[s]:.0%}")
-    fig.suptitle("The 12 longest detected tongues (black outline); dashed: mid-shelf band 20–100 m; "
-                 "colours: 8-day anomaly, red ≥ 1.6× = plume", fontsize=10)
-    fig.savefig(FIG / "examples.png", dpi=100)
+        m = panel(ax, s, a, msk, f"{s:%Y-%m-%d}: {top.tongue_length_km[s]:.0f} km to {top.tongue_south_lat[s]:.2f}N\n"
+                                 f"fill {top.tongue_fill[s]:.0%}, {top.tongue_depth[s]:.0f} m, coast {top.tongue_contact[s]:.0%}")
+    anom_cbar(fig, m, axs, shrink=0.5)
+    fig.legend(handles=leg, loc="lower center", ncol=2, fontsize=10, frameon=False, bbox_to_anchor=(0.5, -0.03))
+    fig.suptitle("The 12 longest detected tongues; colours: 8-day chl anomaly from the mission mean (linear)",
+                 fontsize=12)
+    fig.savefig(FIG / "examples.png", dpi=100, bbox_inches="tight")
     plt.close(fig)
 
     fig, axs = plt.subplots(2, 3, figsize=(15, 8), constrained_layout=True)
-    anom_now = xr.open_dataset(PROD / "chl" / "modis_chl_8day_anom.nc").anom_log10
+    dn = xr.open_dataset(PROD / "chl" / "modis_chl_8day_anom.nc")
+    anom_now = lin_anom(dn.log10_chl_8day, dn.log10_chl_8day - dn.anom_log10)
     for ax, (c, (t0, t1)) in zip(axs.ravel(), cfg["cruises"].items()):
         mid_day = pd.Timestamp(t0) + (pd.Timestamp(t1) - pd.Timestamp(t0)) / 2
         s = max(x for x in df.index if x <= mid_day)
@@ -243,9 +252,12 @@ def main():
         row = df.loc[s]
         what = (f"tongue {row.tongue_length_km:.0f} km" if row.tongue == 1 else
                 "no tongue" if row.tongue == 0 else "too cloudy")
-        panel(ax, s, a, msk, f"{c}: 8-day period from {s:%Y-%m-%d}: {what}")
-    fig.suptitle("Tongue detection at the REACH cruises", fontsize=10)
-    fig.savefig(FIG / "reach_periods.png", dpi=100)
+        m = panel(ax, s, a, msk, f"{c}: 8-day period from {s:%Y-%m-%d}: {what}")
+    anom_cbar(fig, m, axs, shrink=0.6)
+    fig.legend(handles=leg, loc="lower center", ncol=2, fontsize=10, frameon=False, bbox_to_anchor=(0.5, -0.04))
+    fig.suptitle("Tongue detection at the REACH cruises; colours: 8-day chl anomaly from the mission mean (linear)",
+                 fontsize=12)
+    fig.savefig(FIG / "reach_periods.png", dpi=100, bbox_inches="tight")
     plt.close(fig)
 
     # ---- de-seasoned correlations and spring index

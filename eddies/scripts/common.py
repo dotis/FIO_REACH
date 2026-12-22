@@ -116,3 +116,50 @@ def plot_moorings(ax, mo, ms=9, zorder=8):
         ax.plot(m.Longitude, m.Latitude, "*", ms=ms, mfc=col, mec="k", mew=0.5, zorder=zorder)
     return [Line2D([], [], marker="*", ls="", ms=10, mfc=col, mec="k", mew=0.5, label=f"{typ} mooring")
             for typ, col in MOORING_COLOR.items()]
+
+
+# ---- linear chl anomaly for display (PI, 2026-12-22: "all anoms should be in linear scale").
+# Analyses and the plume mask stay in log10 (plume = composite >= 1.6x the mission mean).
+LIN_MAX = 0.5                                  # colour range, mg m-3 (saturates on the inner shelf)
+LIN_LABEL = "chl − mission mean (mg m$^{-3}$)"
+
+
+def lin_anom(log_chl, log_ref):
+    """Linear chl anomaly in mg m-3 from log10 composite and log10 reference (geometric means)."""
+    return 10 ** log_chl - 10 ** log_ref
+
+
+def anom_cbar(fig, m, ax, **kw):
+    """Colour bar for a linear chl anomaly panel."""
+    return fig.colorbar(m, ax=ax, extend="both", label=LIN_LABEL, **kw)
+
+
+# ---- major hurricanes (get_hurricanes.py): Category 3+ inside the study region
+HURR_C = "#6c3483"
+
+
+def load_hurricanes():
+    f = ROOT / "data" / "products" / "hurricanes.csv"
+    if not f.exists():
+        return pd.DataFrame(columns=["name", "year", "closest_time", "peak_cat_in_region"])
+    return pd.read_csv(f, parse_dates=["closest_time"])
+
+
+def mark_hurricanes(ax, t0=None, t1=None, label=True, fontsize=9, hur=None, merge_days=60):
+    """Dashed purple line at each major hurricane's closest approach to the stations. Storms
+    within merge_days of each other share one label (e.g. "Helene, Milton 2024")."""
+    hur = load_hurricanes() if hur is None else hur
+    hur = hur[[(t0 is None or t >= pd.Timestamp(t0)) and (t1 is None or t <= pd.Timestamp(t1))
+               for t in hur.closest_time]].sort_values("closest_time")
+    groups = []
+    for _, h in hur.iterrows():
+        ax.axvline(h.closest_time, color=HURR_C, lw=1.1, ls="--", alpha=0.8, zorder=1)
+        if groups and (h.closest_time - groups[-1][-1].closest_time).days <= merge_days:
+            groups[-1].append(h)
+        else:
+            groups.append([h])
+    if label:
+        for g in groups:
+            txt = ", ".join(h["name"] for h in g) + f" {g[0].year}"
+            ax.text(g[-1].closest_time, 1.01, txt, transform=ax.get_xaxis_transform(), rotation=60,
+                    va="bottom", ha="left", fontsize=fontsize, color=HURR_C, rotation_mode="anchor")

@@ -9,6 +9,7 @@ data/products/chl/modis_chl_mission_clim.nc. Main env.
 Composite = mean of log10 daily chl over the cruise days (first to last day, inclusive),
 STRAYLIGHT_MASK in plume.straylight_keep, i.e. a geometric mean. Anomaly = composite minus
 the mission mean (same screening), in log10 (+0.2 = 1.6x, the plume threshold, outlined).
+Maps show the anomaly linearly (chl - mission mean, mg m-3; common.lin_anom); the netCDF keeps log10.
 Daily images cover the cruise plus DAYS_AROUND days before and after.
 
 Writes
@@ -25,7 +26,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from common import ROOT, RAW, load_cfg, load_sites
+from common import ROOT, RAW, LIN_MAX, anom_cbar, lin_anom, load_cfg, load_sites
 from chl_plume_8day import base
 
 PROD = ROOT / "data" / "products" / "chl"
@@ -81,9 +82,9 @@ def main():
         base(axs[0], topo, r, st, mo, labels=False)
         axs[0].set_title(f"{c}: MODIS-Aqua chl, geometric mean of {on.sum()} daily images "
                          f"{t0:%Y-%m-%d} to {t1:%Y-%m-%d} (coverage {cover(comp):.0%})", fontsize=8)
-        m = axs[1].pcolormesh(ref.longitude, ref.latitude, anom, cmap=cmap_a, vmin=-VMAX, vmax=VMAX, shading="auto")
+        m = axs[1].pcolormesh(ref.longitude, ref.latitude, lin_anom(comp, ref), cmap=cmap_a, vmin=-LIN_MAX, vmax=LIN_MAX, shading="auto")
         axs[1].contour(ref.longitude, ref.latitude, anom.fillna(-9), [thr], colors="k", linewidths=0.7)
-        cb = fig.colorbar(m, ax=axs[1], shrink=0.8, label="anomaly, log10(chl / mission mean)"); cb.set_ticks(ATICKS[0], labels=ATICKS[1])
+        anom_cbar(fig, m, axs[1], shrink=0.8)
         base(axs[1], topo, r, st, mo)
         axs[1].set_title(f"{c}: anomaly from the MODIS mission mean (black line: plume threshold, "
                          f"{10 ** thr:.1f}×)", fontsize=8)
@@ -101,8 +102,8 @@ def main():
             for k, ax in enumerate(axs.ravel()[:n]):
                 x = lg.isel(time=k)
                 if kind == "anom":
-                    x = x - ref
-                    m = ax.pcolormesh(ref.longitude, ref.latitude, x, cmap=cmap_a, vmin=-VMAX, vmax=VMAX, shading="auto")
+                    x = lin_anom(x, ref)
+                    m = ax.pcolormesh(ref.longitude, ref.latitude, x, cmap=cmap_a, vmin=-LIN_MAX, vmax=LIN_MAX, shading="auto")
                 else:
                     m = ax.pcolormesh(ref.longitude, ref.latitude, x, cmap=cmap_c, vmin=-1.5, vmax=1, shading="auto")
                 base(ax, topo, r, st, mo, labels=False)
@@ -111,8 +112,8 @@ def main():
                              fontweight="bold" if on[k] else "normal")
                 ax.tick_params(labelsize=5)
             if kind == "anom":
-                cb = fig.colorbar(m, ax=axs, shrink=0.6, label="anomaly, log10(chl / mission mean)"); cb.set_ticks(ATICKS[0], labels=ATICKS[1])
-                what = "chl anomaly from the mission mean"
+                anom_cbar(fig, m, axs, shrink=0.6)
+                what = "chl anomaly (linear) from the mission mean"
             else:
                 cb = fig.colorbar(m, ax=axs, shrink=0.6, label="chlor_a (mg m$^{-3}$)"); cb.set_ticks(CTICKS[0], labels=CTICKS[1])
                 what = "chl"
@@ -127,14 +128,14 @@ def main():
     for row, c in zip(axs, names):
         comp, anom, n, t0, t1 = comps[c]
         m1 = row[0].pcolormesh(ref.longitude, ref.latitude, comp, cmap=cmap_c, vmin=-1.5, vmax=1, shading="auto")
-        m2 = row[1].pcolormesh(ref.longitude, ref.latitude, anom, cmap=cmap_a, vmin=-VMAX, vmax=VMAX, shading="auto")
+        m2 = row[1].pcolormesh(ref.longitude, ref.latitude, lin_anom(comp, ref), cmap=cmap_a, vmin=-LIN_MAX, vmax=LIN_MAX, shading="auto")
         row[1].contour(ref.longitude, ref.latitude, anom.fillna(-9), [thr], colors="k", linewidths=0.6)
         for ax in row:
             base(ax, topo, r, st, mo, labels=False)
         row[0].set_title(f"{c} {t0:%Y-%m-%d} to {t1:%Y-%m-%d}: chl composite ({cover(comp):.0%} clear)", fontsize=8)
         row[1].set_title(f"{c}: anomaly from the mission mean", fontsize=8)
     cb = fig.colorbar(m1, ax=axs[:, 0], shrink=0.4, label="chlor_a (mg m$^{-3}$)"); cb.set_ticks(CTICKS[0], labels=CTICKS[1])
-    cb = fig.colorbar(m2, ax=axs[:, 1], shrink=0.4, label="anomaly, log10(chl / mission mean)"); cb.set_ticks(ATICKS[0], labels=ATICKS[1])
+    anom_cbar(fig, m2, axs[:, 1], shrink=0.4)
     fig.suptitle(f"MODIS-Aqua chl over each REACH cruise (geometric mean of daily images, straylight levels {keep}); "
                  f"black line: plume threshold {10 ** thr:.1f}×", fontsize=9)
     fig.savefig(FIG / "composites.png", dpi=110)

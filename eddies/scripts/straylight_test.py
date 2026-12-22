@@ -31,7 +31,7 @@ import pandas as pd
 import xarray as xr
 
 from chl_plume_8day import base, periods
-from common import ROOT, RAW, load_cfg, load_sites
+from common import ROOT, RAW, LIN_MAX, anom_cbar, lin_anom, load_cfg, load_sites
 
 PROD = ROOT / "data" / "products" / "chl"
 DAILY = RAW / "modis_chl_daily"
@@ -146,15 +146,13 @@ def main():
         d = daily.sel(time=slice(a, b + pd.Timedelta("23h59m"))).load()
         for j, (k, levs) in enumerate(SCREENS.items()):
             ok = (d.chlor_a > 0) & d.STRAYLIGHT_MASK.isin(levs)
-            an = np.log10(d.chlor_a.where(ok)).mean("time").values - clim[f"mean_log10_{k}"].values
+            an = lin_anom(np.log10(d.chlor_a.where(ok)).mean("time").values, clim[f"mean_log10_{k}"].values)
             ax = axs[i, j]
-            m = ax.pcolormesh(clim.longitude, clim.latitude, an, cmap=cm, vmin=-1, vmax=1, shading="auto")
+            m = ax.pcolormesh(clim.longitude, clim.latitude, an, cmap=cm, vmin=-LIN_MAX, vmax=LIN_MAX, shading="auto")
             base(ax, topo, r, st, mo, labels=False)
             ax.set_title(f"{c}, 8-day from {a:%Y-%m-%d}: keep levels {levs} "
                          f"(coverage {np.isfinite(an)[ocean].mean():.0%})", fontsize=8)
-    cb = fig.colorbar(m, ax=axs, shrink=0.3, label="anomaly, log10(chl / mission mean)")
-    cb.set_ticks([-1, -0.5, -0.3, 0, 0.3, 0.5, 1])
-    cb.set_ticklabels(["0.1×", "0.3×", "0.5×", "1×", "2×", "3×", "10×"])
+    anom_cbar(fig, m, axs, shrink=0.3)
     fig.savefig(FIG / "cruise_anomaly_by_screening.png", dpi=90)
     print("figures in", FIG)
 

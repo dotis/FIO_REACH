@@ -9,8 +9,8 @@ For each cruise window (dates in config.yaml: cruises):
   B  Chl: same for log10(chlor_a), MODIS + VIIRS-SNPP (VIIRS - 0.015 in log10).
   C  DUACS: window-mean absolute dynamic topography, geostrophic currents, and
      the Okubo-Weiss eddy-core contour W = -0.2 sigma_W (sigma over the box).
-  D  SWOT KaRIn passes in the window: SSHA = ssha_karin_2 + height_cor_xover
-     (both quality flags 0, >= 10 km from coast), same colour scale as DUACS SLA.
+  D  MODIS chl anomaly from the mission mean over the cruise (linear, mg m-3; from
+     chl_cruise.py's cruise_composites.nc). SWOT passes dropped from the map (PI, 2026-12-22).
 All panels: coastline, 50/200/1000 m isobaths, stations (dots), moorings (stars: purple surface, amber subsurface),
 and window-mean DUACS ADT contours (every 5 cm) on A and B.
 
@@ -26,8 +26,8 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from common import (ROOT, RAW, plot_moorings, fetch_box, load_cfg, load_duacs, load_sites, okubo_weiss,
-                    swot_passes, swot_ssha)
+from common import (ROOT, RAW, LIN_MAX, anom_cbar, lin_anom, plot_moorings, fetch_box, load_cfg, load_duacs,
+                    load_sites, okubo_weiss)
 
 SST_BIAS_VIIRS = 0.20      # C, VIIRS-SNPP minus MODIS SST4 (docs/LOG.md 2026-12-17)
 CHL_BIAS_VIIRS = 0.015     # log10, VIIRS-SNPP minus MODIS
@@ -80,7 +80,6 @@ def cruise_map(name, t0, t1, cfg, topo, st, mo):
     inbox = ((du.latitude >= r["lat_min"]) & (du.latitude <= r["lat_max"])
              & (du.longitude >= r["lon_min"]) & (du.longitude <= r["lon_max"])).values
     sigW = np.nanstd(np.where(inbox, W, np.nan))
-    passes = swot_passes(t0, t1)
 
     fig, axs = plt.subplots(2, 2, figsize=(13, 9.5), constrained_layout=True)
     fig.suptitle(f"{name}: {t0} to {t1}  (exploratory; real pixels only, no gap filling)",
@@ -127,20 +126,14 @@ def cruise_map(name, t0, t1, cfg, topo, st, mo):
                  fontsize=8)
 
     ax = axs[1, 1]
-    ax.set_facecolor("0.95")
-    for t, f in passes:
-        with xr.open_dataset(f, decode_times=False) as p:
-            h = swot_ssha(p)
-            if not h.notnull().any():
-                continue
-            sc = ax.scatter(p.longitude.values.ravel(), p.latitude.values.ravel(),
-                            c=h.values.ravel(), s=1.5, cmap="RdBu_r", vmin=-0.3, vmax=0.3,
-                            linewidths=0, zorder=2)
-    if passes:
-        fig.colorbar(sc, ax=ax, shrink=0.8, label="SWOT SSHA (m)")
+    cc = xr.open_dataset(ROOT / "data" / "products" / "chl" / "cruise_composites.nc")
+    lc, la = cc[f"log10_chl_{name}"], cc[f"anom_log10_{name}"]
+    cm = plt.get_cmap("RdBu_r").copy(); cm.set_bad("0.9")
+    m = ax.pcolormesh(lc.longitude, lc.latitude, lin_anom(lc, lc - la), cmap=cm, vmin=-LIN_MAX, vmax=LIN_MAX,
+                      shading="auto")
+    anom_cbar(fig, m, ax, shrink=0.8)
     base(ax, topo, r, st, mo, labels=False)
-    ax.set_title(f"D  SWOT KaRIn passes in window: {len(passes)}  (ssha_karin_2 + height_cor_xover, qual 0)",
-                 fontsize=8)
+    ax.set_title("D  MODIS chl anomaly from the mission mean over the cruise days (linear)", fontsize=8)
 
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / f"{name}.png", dpi=150)
@@ -151,7 +144,6 @@ def cruise_map(name, t0, t1, cfg, topo, st, mo):
     return dict(cruise=name, start=t0, end=t1,
                 box_frac_with_sst=round(frac(sst), 2),
                 box_frac_with_chl=round(frac(lchl), 2),
-                swot_passes=len(passes),
                 adt_range_box_cm=round(100 * float(adt.where(inbox).max() - adt.where(inbox).min()), 1),
                 max_speed_box_ms=round(float(np.hypot(u, v).where(inbox).max()), 2))
 

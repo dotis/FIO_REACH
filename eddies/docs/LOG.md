@@ -4,6 +4,30 @@ Newest entries at the top. Record what was decided, why, and what is still open.
 
 ---
 
+## 2026-12-22 (later): punch list: linear anomalies, hurricanes, report
+
+The PI's `PunchList.md` (repo, eddies/) tracks the tasks and their status.
+- **Linear anomalies everywhere they are shown** (`common.lin_anom`, `LIN_MAX` 0.5 mg m⁻³): cruise
+  composites and daily maps, tongue figures, cruise maps, straylight cruise maps. River anomalies
+  are now % vs the day-of-year mean. The plume definition (≥ 1.6×) and analyses stay in log10.
+- **Station series** (`site_timeseries.py`): chl anomaly = chl − seasonal *mean* (mg m⁻³; vs the
+  median it was skewed positive). Trends in mg m⁻³ per decade, 2003–2025 only. Results unchanged:
+  SST +0.43 / +0.41 / +0.38 / +0.31 °C per decade (shelf, break, upper slope, deep), significant at
+  23/23; chl −0.02 to +0.003 mg m⁻³ per decade (−4% to +2%), 0/23 significant.
+  `record_*.png` now show monthly anomalies with a 12-month running mean and the trend line. The
+  13-month running mean of raw SST leaked the seasonal cycle.
+- **Hurricanes** (`get_hurricanes.py`): Category 3+ fix inside the study box; 11 storms 2004–2026.
+  Isaias (2026, Cat 3, 105 kt at 27.0N 87.6W → 28.5N 87.1W on 9 Oct) is from the NHC working best
+  track (ATCF b-deck), not yet in HURDAT2. Shelf chl after storms: +0.84 mg m⁻³ in the month after
+  Michael (Oct 2018), about +0.2 after Idalia and Helene/Milton, back to normal within a month.
+- `cruise_maps.py`: SWOT panel replaced by the cruise chl anomaly. Tongue figures: legend says the
+  black outline is the detected tongue; colour bars added.
+- **Report**: `docs/report/index.html`, figures by `make_report_figs.py` (+ site series figures and
+  `station_regimes.png`). Draft checked against the data: 2026 had 8 tongue periods (2008 and 2013
+  had 9); spring 2026 eastern-river discharge was second lowest after 2012.
+
+---
+
 ## 2026-12-22: 8-day panels get SST and eddies; chl anomaly maps on a linear scale
 
 PI request. `chl_plume_8day.py` now draws four panels per 8-day period (`figures/chl_plume/8day/`, 88

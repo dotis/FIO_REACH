@@ -34,7 +34,7 @@ import pandas as pd
 import xarray as xr
 from scipy import ndimage
 
-from common import ROOT, RAW, load_cfg, load_sites
+from common import HURR_C, ROOT, RAW, load_cfg, load_hurricanes, load_sites, mark_hurricanes
 
 PROD = ROOT / "data" / "products"
 FIG = ROOT / "figures" / "chl_plume"
@@ -157,9 +157,15 @@ def main():
     def shade(ax, text=False):
         for c, (a, b) in cruises.items():
             ax.axvspan(a, b, color="0.85", zorder=0)
-            if text:
+        mark_hurricanes(ax, starts[0], label=False)
+        if text:
+            for c, (a, b) in cruises.items():
                 ax.text(a + (b - a) / 2, 1.01, c.replace("REACH", "R"), transform=ax.get_xaxis_transform(),
-                        ha="center", va="bottom", fontsize=7)
+                        ha="center", va="bottom", fontsize=9)
+            hz = load_hurricanes()
+            for _, h in hz[hz.closest_time >= starts[0]].iterrows():
+                ax.text(h.closest_time, 1.01, f"{h['name']} (Cat {h.peak_cat_in_region})", color=HURR_C,
+                        transform=ax.get_xaxis_transform(), ha="left", va="bottom", fontsize=9)
 
     t8 = starts + pd.Timedelta(days=4)
     fig, axs = plt.subplots(5, 1, figsize=(13, 13), sharex=True, constrained_layout=True,
@@ -175,23 +181,22 @@ def main():
     ax.set_ylabel("WFS plume\nsouthern extent (°N)")
     ax.set_ylim(26, p["wfs_source_lat"] + 0.5)
     ax = axs[2]; shade(ax)
-    rel = np.log10(qd.loc[starts[0]:starts[-1] + pd.Timedelta(days=7)]
-                   / qclim.reindex(qd.loc[starts[0]:starts[-1] + pd.Timedelta(days=7)].index.day_of_year).values)
+    rel = 100 * (qd.loc[starts[0]:starts[-1] + pd.Timedelta(days=7)]
+                 / qclim.reindex(qd.loc[starts[0]:starts[-1] + pd.Timedelta(days=7)].index.day_of_year).values - 1)
     xe = rel.index.append(pd.DatetimeIndex([rel.index[-1] + pd.Timedelta(days=1)]))
     m = ax.pcolormesh(xe, np.arange(len(GROUPS) + 1), rel[list(GROUPS)].T.values,
-                      cmap="BrBG", vmin=-0.6, vmax=0.6, shading="flat")
+                      cmap="BrBG", vmin=-100, vmax=100, shading="flat")
     ax.set_yticks(np.arange(len(GROUPS)) + 0.5)
     ax.set_yticklabels([f"{r} ({qd[r].loc['2003':'2024'].mean():.0f})" for r in GROUPS], fontsize=8)
     ax.invert_yaxis()
     ax.set_ylabel("daily discharge vs\nday-of-year mean\n(river, mean m³/s)")
-    cb = fig.colorbar(m, ax=ax, pad=0.01, aspect=15)
-    cb.set_ticks([-0.6, -0.3, 0, 0.3, 0.6]); cb.set_ticklabels(["0.25×", "0.5×", "1×", "2×", "4×"])
+    fig.colorbar(m, ax=ax, pad=0.01, aspect=15, extend="max", label="% vs day-of-year mean")
     ax = axs[3]; shade(ax)
     for r, c in [("Apalachicola", "#1e8449"), ("Suwannee", "#b9770e"), ("Mississippi", "#2c3e50")]:
         ax.plot(qd.loc[starts[0]:].index, qd.loc[starts[0]:, r] / qd[r].loc["2003":"2024"].mean(), lw=1.2, color=c, label=r)
     ax.axhline(1, color="0.5", lw=0.8)
-    ax.set_yscale("log")
-    ax.set_ylabel("discharge / long-term\nmean (log scale)")
+    ax.set_ylim(0, None)
+    ax.set_ylabel("discharge / long-term\nmean")
     ax.legend(loc="upper left", fontsize=8, ncol=3, frameon=False)
     ax = axs[4]; shade(ax)
     ax.plot(wdaily.index, wdaily.wfs_along, lw=0.6, color="0.6", label="daily")
@@ -202,7 +207,7 @@ def main():
     ax.legend(loc="upper left", fontsize=8, ncol=2, frameon=False)
     ax.set_xlim(starts[0], starts[-1] + pd.Timedelta(days=8))
     fig.suptitle("West Florida Shelf chlorophyll plume vs. river discharge and wind, 2025–2026 "
-                 "(grey bands: REACH cruises; plume = 8-day MODIS anomaly ≥ 0.2 log10)", fontsize=10)
+                 "(grey bands: REACH cruises; purple: major hurricane; plume = 8-day chl ≥ 1.6× the mission mean)", fontsize=10)
     fig.savefig(FIG / "drivers_timeline.png", dpi=120)
     plt.close(fig)
 

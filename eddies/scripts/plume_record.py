@@ -157,16 +157,14 @@ def main():
 
     panels = [("WFS_plume_frac", "WFS plume fraction", "magma_r", 0, 0.6, None),
               ("NW shelf_plume_frac", "NW shelf plume fraction", "magma_r", 0, 0.6, None),
-              ("Qanom_Apalachicola", "Apalachicola discharge vs day-of-year mean", "BrBG", -0.6, 0.6, "x"),
-              ("Qanom_Mississippi", "Mississippi discharge vs day-of-year mean", "BrBG", -0.6, 0.6, "x"),
+              ("Qanom_Apalachicola", "Apalachicola discharge vs day-of-year mean (%)", "BrBG", -100, 100, "x"),
+              ("Qanom_Mississippi", "Mississippi discharge vs day-of-year mean (%)", "BrBG", -100, 100, "x"),
               ("wfs_along", "WFS along-shelf wind (m/s, + downcoast SSE)", "PuOr_r", -5, 5, None)]
     fig, axs = plt.subplots(1, len(panels), figsize=(22, 8), constrained_layout=True, sharey=True)
     for ax, (col, lab, cm, lo, hi, kind) in zip(axs, panels):
-        G = grid(df[col])
+        G = grid(100 * (10 ** df[col] - 1) if kind == "x" else df[col])   # discharge: linear % difference
         m = ax.pcolormesh(np.arange(47) * 8 + 1, np.arange(len(years) + 1), G.values, cmap=cm, vmin=lo, vmax=hi)
-        cb = fig.colorbar(m, ax=ax, orientation="horizontal", pad=0.02, aspect=30)
-        if kind == "x":
-            cb.set_ticks([-0.6, -0.3, 0, 0.3, 0.6], labels=["0.25×", "0.5×", "1×", "2×", "4×"])
+        fig.colorbar(m, ax=ax, orientation="horizontal", pad=0.02, aspect=30, extend="max" if kind == "x" else "neither")
         ax.set_title(lab, fontsize=9)
         ax.set_xticks([1, 60, 121, 182, 244, 305], ["Jan", "Mar", "May", "Jul", "Sep", "Nov"], fontsize=8)
     axs[0].set_yticks(np.arange(len(years)) + 0.5, years, fontsize=8)
