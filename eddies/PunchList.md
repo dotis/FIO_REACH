@@ -57,3 +57,4 @@ done and where. Details are in `docs/LOG.md` (2026-12-22 entries).
 5. [x] Label the Tombigbee; legend "REACH station" → "REACH biological sampling" (Fig. 1).
    - Map extended north to 31.5°N (land shaded; bathymetry stops at 31°N) so the Tombigbee shows
      above its junction with the Alabama.
+6. [x] Move the "NW shelf" label east, under Mobile Bay (Fig. 1).

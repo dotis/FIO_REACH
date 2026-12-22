@@ -143,7 +143,7 @@ def study_area(cfg, topo, st, mo):
     wl = cfg["plume"]["wfs_west_lon"]
     ax.plot([wl, wl], [29.4, 30.3], color="#c8371e", lw=2, ls="-.", zorder=8)
     ax.text(-83.85, 28.9, "West Florida\nShelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")
-    ax.text(-88.4, 29.95, "NW shelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")
+    ax.text(-88.05, 29.95, "NW shelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")
     ax.text(-87.25, 29.62, "DeSoto\nCanyon", fontsize=11, color="#1b2631", ha="center", zorder=9, style="italic")
     ax.text(-86.9, 26.55, "Gulf of Mexico", fontsize=14, color="w", ha="center", zorder=9, style="italic")
     h = [Line2D([], [], marker="o", ls="", ms=7, mfc="#1a9641", mec="k", mew=0.5, label="REACH biological sampling"),
