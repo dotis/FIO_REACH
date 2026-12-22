@@ -140,6 +140,14 @@ def study_area(cfg, topo, st, mo):
     ax.plot([r["lon_min"], r["lon_max"], r["lon_max"], r["lon_min"], r["lon_min"]],
             [r["lat_min"], r["lat_min"], r["lat_max"], r["lat_max"], r["lat_min"]],
             color="k", lw=1.6, ls=(0, (6, 3)), zorder=8)
+    # mooring names below the star, opposite the station labels (stations are labelled up-right)
+    for _, m_ in mo.iterrows():
+        left = m_.Name == "C26"          # below C26 is the S18 label
+        ax.annotate(m_.Name, (m_.Longitude, m_.Latitude), xytext=(-7, 0) if left else (0, -7),
+                    textcoords="offset points", ha="right" if left else "center", va="center" if left else "top",
+                    fontsize=10, fontweight="bold",
+                    color="#6c3483" if m_.mooring_type == "surface" else "#9a6700", zorder=9,
+                    bbox=dict(fc="w", ec="none", alpha=0.7, pad=0.5))
     wl = cfg["plume"]["wfs_west_lon"]
     ax.plot([wl, wl], [29.4, 30.3], color="#c8371e", lw=2, ls="-.", zorder=8)
     ax.text(-83.85, 28.9, "West Florida\nShelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")

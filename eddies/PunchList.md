@@ -58,3 +58,5 @@ done and where. Details are in `docs/LOG.md` (2026-12-22 entries).
    - Map extended north to 31.5°N (land shaded; bathymetry stops at 31°N) so the Tombigbee shows
      above its junction with the Alabama.
 6. [x] Move the "NW shelf" label east, under Mobile Bay (Fig. 1).
+7. [x] Add mooring labels (Fig. 1), opposite the station labels: C23–C26 in bold below each star
+   (C26 to its left, clear of S18), coloured by mooring type.
