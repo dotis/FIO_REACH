@@ -163,29 +163,49 @@ def cruise_rows(cfg, topo, st, mo, names, fname):
 
 
 # ---------------------------------------------------------------- plume seasonal cycle
-def seasonal_cycle():
+def seasonal_cycle(cfg, topo, st, mo):
+    """Plume seasonal cycle per region, with a map of the regions (same masks as plume_drivers.regions)."""
+    from matplotlib.colors import ListedColormap
+    from plume_drivers import regions
     df = pd.read_csv(PROD / "chl" / "plume_metrics_record.csv", parse_dates=["period_start"]).set_index("period_start")
     df["p"] = (df.index.dayofyear - 1) // 8
     base = df[(df.index.year >= 2002) & (df.index.year <= 2024)]
-    fig, axs = plt.subplots(1, 3, figsize=(19, 5.6), constrained_layout=True, sharey=True)
-    for ax, col, title in zip(axs, ["WFS_plume_frac", "NW shelf_plume_frac", "offshore_plume_frac"],
-                              ["West Florida Shelf", "NW shelf (Mississippi–Alabama)", "offshore (> 200 m)"]):
-        g = base.groupby("p")[col]
-        x = np.arange(46) * 8 + 4
-        q = g.quantile([0.1, 0.25, 0.5, 0.75, 0.9]).unstack().reindex(range(46))
+    regs = [("WFS", "WFS_plume_frac", "West Florida Shelf (10–200 m, east of 85.4°W)", "#e59866"),
+            ("NW shelf", "NW shelf_plume_frac", "NW shelf (10–200 m, west of 85.4°W)", "#76d7c4"),
+            ("offshore", "offshore_plume_frac", "offshore (deeper than 200 m)", "#a9cce3")]
+    g = xr.open_dataset(PROD / "chl" / "modis_chl_8day_anom.nc").anom_log10.isel(time=0)
+    reg, _ = regions(g, cfg)
+    lab = np.full(g.shape, np.nan)
+    for k, (key, *_r, c) in enumerate(regs):
+        lab[reg[key].values] = k
+    fig, axs = plt.subplots(2, 2, figsize=(17, 11.5), constrained_layout=True)
+    ax = axs[0, 0]
+    ax.pcolormesh(g.longitude, g.latitude, lab, cmap=ListedColormap([r[3] for r in regs]), vmin=-0.5, vmax=2.5,
+                  shading="auto")
+    r = cfg["region"]
+    basemap(ax, topo, (r["lon_min"], r["lon_max"], r["lat_min"], r["lat_max"]), st, mo)
+    ax.legend(handles=[Patch(fc=c, label=t) for _, _, t, c in regs] +
+              [Patch(fc="0.80", label="land; water shallower than 10 m is not used")],
+              loc="lower left", fontsize=11, framealpha=0.95).set_zorder(20)
+    ax.set_title("Regions averaged for the plume statistics", loc="left")
+    x = np.arange(46) * 8 + 4
+    for ax, (key, col, title, c) in zip([axs[0, 1], axs[1, 0], axs[1, 1]], regs):
+        q = base.groupby("p")[col].quantile([0.1, 0.25, 0.5, 0.75, 0.9]).unstack().reindex(range(46))
         ax.fill_between(x, q[0.1], q[0.9], color="0.88", label="2002–2024: 10–90%")
         ax.fill_between(x, q[0.25], q[0.75], color="0.7", label="25–75%")
         ax.plot(x, q[0.5], color="k", lw=2, label="median")
-        for y, c in ((2025, "#2471a3"), (2026, "#c0392b")):
-            s = df[df.index.year == y]
-            ax.plot(s.p * 8 + 4, s[col], "-o", ms=4, lw=1.6, color=c, label=str(y))
-        ax.set_title(title)
-        ax.set_xticks([1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335],
-                      list("JFMAMJJASOND"))
+        for y, cc in ((2025, "#2471a3"), (2026, "#c0392b")):
+            s_ = df[df.index.year == y]
+            ax.plot(s_.p * 8 + 4, s_[col], "-o", ms=4, lw=1.6, color=cc, label=str(y))
+        ax.set_title(title, loc="left")
+        ax.add_patch(plt.Rectangle((0.0, 1.015), 0.025, 0.05, transform=ax.transAxes, color=c, clip_on=False))
+        ax.set_title(title, loc="left", x=0.035)
+        ax.set_xticks([1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335], list("JFMAMJJASOND"))
+        ax.set_ylim(0, 0.9)
+        ax.set_ylabel("share of clear area with\nchl ≥ 1.6× the mission mean")
         ax.grid(alpha=0.3)
-    axs[0].set_ylabel("share of clear area with\nchl ≥ 1.6× the mission mean")
-    axs[0].legend(loc="upper center", fontsize=11, ncol=2)
-    fig.savefig(OUT / "plume_seasonal_cycle.png", dpi=110)
+    axs[0, 1].legend(loc="upper center", fontsize=11, ncol=2)
+    fig.savefig(OUT / "plume_seasonal_cycle.png", dpi=105)
     plt.close(fig)
 
 
@@ -399,7 +419,7 @@ def main():
     study_area(cfg, topo, st, mo)
     cruise_rows(cfg, topo, st, mo, ["REACH2", "REACH3", "REACH4"], "cruises_2025_2026a.png")
     cruise_rows(cfg, topo, st, mo, ["REACH5", "REACH6", "REACH7"], "cruises_2025_2026b.png")
-    seasonal_cycle()
+    seasonal_cycle(cfg, topo, st, mo)
     wfs_vs_nw(cfg, topo, st, mo)
     tongue_examples(cfg, topo, st, mo)
     tongue_stats()

@@ -46,3 +46,7 @@ done and where. Details are in `docs/LOG.md` (2026-12-22 entries).
      Michael (2018), Ida (2021), Ian (2022), Idalia (2023), Helene, Milton (2024), Isaias (2026, Cat 3,
      9 Oct, after REACH7). Marked on the station record, recent and per-station figures and on the
      drivers timeline.
+3. [x] For figure 5, we need a map to show over what areas you extracted those time series.
+   - Figure 5 (plume seasonal cycle) now has a map panel of the three regions (WFS 10–200 m east of
+     85.4°W, NW shelf 10–200 m west of it, offshore > 200 m), and each panel is marked with its region's
+     colour. Same masks as `plume_drivers.regions`. Caption updated in the report.
