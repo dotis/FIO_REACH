@@ -76,7 +76,7 @@ def draw_eddies(ax, g, topo, cfg, labels=True):
 NE = RAW / "naturalearth"     # Natural Earth 10 m river centerlines (public domain), GeoJSON
 # REACH rivers: Natural Earth name -> label, and the latitude where the label goes
 REACH_RIVERS = {"Mississippi": ("Mississippi", 30.45), "Pearl": ("Pearl", 30.75), "Pascagoula": ("Pascagoula", 30.55),
-                "Tombigbee": ("Tombigbee", 30.9), "Alabama": ("Alabama", 30.7), "Escambia": ("Escambia", 30.8),
+                "Tombigbee": ("Tombigbee", 31.4), "Alabama": ("Alabama", 31.0), "Escambia": ("Escambia", 30.8),
                 "Choctawhatchee": ("Choctawhatchee", 30.75), "Chattahoochee": ("Apalachicola", 30.2),
                 "Suwannee": ("Suwannee", 30.2)}
 
@@ -101,8 +101,10 @@ def rivers():
 
 def study_area(cfg, topo, st, mo):
     r = cfg["region"]
-    ext = (-91.6, -81.0, 26.0, 31.0)
-    fig, ax = plt.subplots(figsize=(13, 7.6), constrained_layout=True)
+    ext = (-91.6, -81.0, 26.0, 31.5)
+    fig, ax = plt.subplots(figsize=(13, 8.2), constrained_layout=True)
+    # the bathymetry file stops at 31 N; everything north of it in this view is land
+    ax.fill_between([ext[0], -81.45], float(topo.latitude.max()), ext[3], color="0.80", zorder=3, lw=0)  # Atlantic east of -81.45
     z = topo.altitude.where(topo.altitude < 0)
     m = ax.pcolormesh(topo.longitude, topo.latitude, -z, cmap=cmap("Blues"), vmin=0, vmax=3200, shading="auto")
     fig.colorbar(m, ax=ax, shrink=0.75, label="water depth (m)")
@@ -131,7 +133,8 @@ def study_area(cfg, topo, st, mo):
                     if name not in labelled or abs(c[k, 1] - ly) < abs(labelled[name][1] - ly):
                         labelled[name] = (c[k, 0], c[k, 1], lab)
     for name, (x, y, lab) in labelled.items():
-        ax.annotate(lab, (x, y), xytext=(5, 0), textcoords="offset points", fontsize=11, color="#0b3954",
+        ax.annotate(lab, (x, y), xytext=(-5, 0) if lab == "Tombigbee" else (5, 0), textcoords="offset points",
+                    ha="right" if lab == "Tombigbee" else "left", fontsize=11, color="#0b3954",
                     fontweight="bold", va="center", zorder=9,
                     bbox=dict(fc="w", ec="none", alpha=0.75, pad=1))
     ax.plot([r["lon_min"], r["lon_max"], r["lon_max"], r["lon_min"], r["lon_min"]],
@@ -143,7 +146,7 @@ def study_area(cfg, topo, st, mo):
     ax.text(-88.4, 29.95, "NW shelf", fontsize=14, color="#7b241c", ha="center", zorder=9, fontweight="bold")
     ax.text(-87.25, 29.62, "DeSoto\nCanyon", fontsize=11, color="#1b2631", ha="center", zorder=9, style="italic")
     ax.text(-86.9, 26.55, "Gulf of Mexico", fontsize=14, color="w", ha="center", zorder=9, style="italic")
-    h = [Line2D([], [], marker="o", ls="", ms=7, mfc="#1a9641", mec="k", mew=0.5, label="REACH station"),
+    h = [Line2D([], [], marker="o", ls="", ms=7, mfc="#1a9641", mec="k", mew=0.5, label="REACH biological sampling"),
          *plot_moorings(ax, pd.DataFrame(columns=["Longitude", "Latitude", "mooring_type"])),
          Line2D([], [], color="#1f6fb2", lw=1.8, label="river with a REACH gauge"),
          Line2D([], [], color="k", lw=1.6, ls=(0, (6, 3)), label="analysis box (26–31°N, 89–81.5°W)"),

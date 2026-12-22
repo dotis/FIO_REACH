@@ -54,3 +54,6 @@ done and where. Details are in `docs/LOG.md` (2026-12-22 entries).
    - Map widened west to 91.6°W to show the Mississippi delta, with the 26–31°N, 89–81.5°W analysis box outlined.
    - River courses from Natural Earth 10 m (downloaded by `make_report_figs.py`); the nine REACH-gauge rivers bold and named.
    - 50, 100, 200, 1000 and 2000 m isobaths labelled. Region polygons stay in Fig. 5 (PI).
+5. [x] Label the Tombigbee; legend "REACH station" → "REACH biological sampling" (Fig. 1).
+   - Map extended north to 31.5°N (land shaded; bathymetry stops at 31°N) so the Tombigbee shows
+     above its junction with the Alabama.
